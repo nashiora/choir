@@ -1,0 +1,234 @@
+cmake_minimum_required(VERSION 3.20)
+
+# In-tree builds can clutter the workspace and be a headache to support properly; disallow.
+if (CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_CURRENT_BINARY_DIR)
+    message(FATAL_ERROR "In-tree build detected; please build in a separate directory")
+endif ()
+
+
+project (choir LANGUAGES C)
+
+
+set(CHOIR_ENABLE_CLANGD_LSP          ON    CACHE BOOL   "Enable/Disable output of compile commands during generation")
+set(CHOIR_SYMLINK_COMPILE_COMMANDS   OFF   CACHE BOOL   "Symlink the generated compile commands to the source root")
+
+
+# Clangd LSP support
+if (CHOIR_ENABLE_CLANGD_LSP)
+    set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+    if (CHOIR_SYMLINK_COMPILE_COMMANDS)
+        execute_process(
+                COMMAND ${CMAKE_COMMAND} -E create_symlink
+                ${CMAKE_BINARY_DIR}/compile_commands.json
+                ${CMAKE_SOURCE_DIR}/compile_commands.json
+        )
+    endif (CHOIR_SYMLINK_COMPILE_COMMANDS)
+endif (CHOIR_ENABLE_CLANGD_LSP)
+
+
+# C11 is a sensible enough standard target. We may update to C23 or C2y if it seems feasible and beneficial.
+# Notably, we do not use C++. It may only be required for library bindings if we have to use something in the future that isn't C.
+set(CMAKE_C_STANDARD 11)
+
+
+if (MSVC)
+    message(STATUS "MSVC version ${MSVC_VERSION}")
+    add_compile_options(/utf-8)
+endif ()
+
+
+# == Choir subproject
+
+
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/choir/src/version.h" ver)
+if (NOT ${ver} MATCHES "CHOIR_LIBRARY_VERSION  \"([0-9]+.[0-9]+.[0-9]+)(_[0-9]+)?\"")
+    message(FATAL_ERROR "Choir library version could not be parsed from choir/src/version.h")
+endif ()
+
+set(CHOIR_LIBRARY_VERSION ${CMAKE_MATCH_1})
+
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/choir/src/version.h" ver)
+if (NOT ${ver} MATCHES "CHOIR_DRIVER_VERSION  \"([0-9]+.[0-9]+.[0-9]+)(_[0-9]+)?\"")
+    message(FATAL_ERROR "Choir driver version could not be parsed from choir/src/version.h")
+endif ()
+
+set(CHOIR_DRIVER_VERSION ${CMAKE_MATCH_1})
+
+
+set(CHOIR_MODULE_NAMES  COFF Core Driver ELF Source Support)
+
+
+set(CHOIR_SHARED_LIBRARY_SOURCES)
+set(CHOIR_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS)
+
+macro (add_choir_static_library module_name)
+    file(GLOB  "CHOIR_MODULE_SOURCES_${module_name}"  choir/lib/${module_name}/*.c)
+
+    list(APPEND CHOIR_SHARED_LIBRARY_SOURCES  ${CHOIR_MODULE_SOURCES_${module_name}})
+    list(APPEND CHOIR_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS  choir/lib/${module_name})
+
+    add_library(Choir${module_name} STATIC
+        ${CHOIR_MODULE_SOURCES_${module_name}}
+    )
+
+    set_target_properties(Choir${module_name} PROPERTIES
+        VERSION        ${CHOIR_LIBRARY_VERSION}
+        PUBLIC_HEADER  choir/include
+        OUTPUT_NAME    Choir${module_name}
+    )
+
+    target_include_directories(Choir${module_name} PUBLIC   choir/include)
+    target_include_directories(Choir${module_name} PRIVATE  choir/lib/${module_name})
+endmacro ()
+
+
+foreach (module_name ${CHOIR_MODULE_NAMES})
+    add_choir_static_library(${module_name})
+endforeach ()
+
+
+add_library(Choir SHARED ${CHOIR_SHARED_LIBRARY_SOURCES})
+
+set_target_properties(Choir PROPERTIES
+    VERSION        ${CHOIR_LIBRARY_VERSION}
+    PUBLIC_HEADER  choir/include
+    OUTPUT_NAME    Choir
+)
+
+target_include_directories(Choir PUBLIC  choir/include)
+target_include_directories(Choir PRIVATE ${CHOIR_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS})
+
+
+add_executable(choir-driver
+    choir/src/choir.c
+    ${CHOIR_SHARED_LIBRARY_SOURCES}
+)
+
+set_target_properties(choir-driver PROPERTIES
+    VERSION      ${CHOIR_DRIVER_VERSION}
+    OUTPUT_NAME  choir
+)
+
+target_include_directories(choir-driver PRIVATE
+    "choir/include"
+    "choir/src"
+)
+
+
+# == Cinder subproject
+
+
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/cinder/src/version.h" ver)
+if (NOT ${ver} MATCHES "CINDER_LIBRARY_VERSION  \"([0-9]+.[0-9]+.[0-9]+)(_[0-9]+)?\"")
+    message(FATAL_ERROR "Cinder library version could not be parsed from cinder/src/version.h")
+endif ()
+
+set(CINDER_LIBRARY_VERSION ${CMAKE_MATCH_1})
+
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/cinder/src/version.h" ver)
+if (NOT ${ver} MATCHES "CINDER_DRIVER_VERSION  \"([0-9]+.[0-9]+.[0-9]+)(_[0-9]+)?\"")
+    message(FATAL_ERROR "Cinder driver version could not be parsed from cinder/src/version.h")
+endif ()
+
+set(CINDER_DRIVER_VERSION ${CMAKE_MATCH_1})
+
+
+set(CINDER_MODULE_NAMES  AST CodeGen Core Lex Parse Sema)
+
+
+set(CINDER_SHARED_LIBRARY_SOURCES)
+set(CINDER_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS)
+
+macro (add_cinder_static_library module_name)
+    file(GLOB  CINDER_MODULE_SOURCES_${module_name}  cinder/lib/${module_name}/*.c)
+
+
+    list(APPEND CINDER_SHARED_LIBRARY_SOURCES  ${CINDER_MODULE_SOURCES_${module_name}})
+    list(APPEND CINDER_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS  cinder/lib/${module_name})
+
+    add_library(Cinder${module_name} STATIC
+        ${CINDER_MODULE_SOURCES_${module_name}}
+    )
+
+    set_target_properties(Cinder${module_name} PROPERTIES
+        VERSION        ${CINDER_LIBRARY_VERSION}
+        PUBLIC_HEADER  cinder/include
+        OUTPUT_NAME    Cinder${module_name}
+    )
+
+    target_include_directories(Cinder${module_name} PUBLIC   cinder/include)
+    target_include_directories(Cinder${module_name} PRIVATE  cinder/lib/${module_name})
+endmacro ()
+
+
+foreach (module_name ${CINDER_MODULE_NAMES})
+    add_cinder_static_library(${module_name})
+endforeach ()
+
+
+add_library(Cinder SHARED ${CINDER_SHARED_LIBRARY_SOURCES})
+
+set_target_properties(Cinder PROPERTIES
+    VERSION        ${CINDER_LIBRARY_VERSION}
+    PUBLIC_HEADER  cinder/include
+    OUTPUT_NAME    Cinder
+)
+
+target_include_directories(Cinder PUBLIC  cinder/include)
+target_include_directories(Cinder PRIVATE ${CINDER_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS})
+
+
+# message ("Configuring libCinder ${CINDER_LIBRARY_VERSION} for ${CMAKE_SYSTEM_NAME}")
+
+add_executable(cinder-cc
+    cinder/src/cinder-cc.c
+    ${CINDER_SHARED_LIBRARY_SOURCES}
+)
+
+set_target_properties(cinder-cc PROPERTIES
+    VERSION      ${CINDER_DRIVER_VERSION}
+    OUTPUT_NAME  cinder-cc
+)
+
+target_include_directories(cinder-cc PRIVATE
+    "cinder/include"
+    "cinder/src"
+)
+
+
+add_executable(cinder-cndc
+    cinder/src/cinder-cndc.c
+    ${CINDER_SHARED_LIBRARY_SOURCES}
+)
+
+set_target_properties(cinder-cndc PROPERTIES
+    VERSION      ${CINDER_DRIVER_VERSION}
+    OUTPUT_NAME  cinder-cndc
+)
+
+target_include_directories(cinder-cndc PRIVATE
+    "cinder/include"
+    "cinder/src"
+)
+
+
+add_executable(cinder-driver
+    cinder/src/cinder.c
+    ${CINDER_SHARED_LIBRARY_SOURCES}
+)
+
+set_target_properties(cinder-driver PROPERTIES
+    VERSION      ${CINDER_DRIVER_VERSION}
+    OUTPUT_NAME  cinder
+)
+
+target_include_directories(cinder-driver PRIVATE
+    "cinder/include"
+    "cinder/src"
+)
+
+
+# == Done : )
+
+
+message(STATUS "Output to: \"${CMAKE_BINARY_DIR}\"")
