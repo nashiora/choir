@@ -1,11 +1,9 @@
-#include <stdio.h>
-
-#include "version.h"
+#include <choir/Driver.h>
 
 
 extern int
 main (int argc, char** argv)
 {
-    fprintf(stderr, "Hello, Choir!\n");
-    return 0;
+    ChoirResult result = choirMain(argc, argv);
+    return (int) result;
 }
