@@ -9,3 +9,5 @@ build/
 *.pdb
 *.lib
 *.exe
+
+compile_commands.json

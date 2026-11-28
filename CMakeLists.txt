@@ -11,6 +11,7 @@ project (choir LANGUAGES C)
 
 set(CHOIR_ENABLE_CLANGD_LSP          ON    CACHE BOOL   "Enable/Disable output of compile commands during generation")
 set(CHOIR_SYMLINK_COMPILE_COMMANDS   OFF   CACHE BOOL   "Symlink the generated compile commands to the source root")
+set(CHOIR_ENABLE_SANITIZERS          OFF   CACHE BOOL   "Build with as many sanitizers as able")
 
 
 # Clangd LSP support
@@ -26,14 +27,29 @@ if (CHOIR_ENABLE_CLANGD_LSP)
 endif (CHOIR_ENABLE_CLANGD_LSP)
 
 
-# C11 is a sensible enough standard target. We may update to C23 or C2y if it seems feasible and beneficial.
-# Notably, we do not use C++. It may only be required for library bindings if we have to use something in the future that isn't C.
-set(CMAKE_C_STANDARD 11)
+if (EXPERIMENTAL_CLANG_DIAGNOSTICS)
+    add_compile_options(-fdiagnostics-format=fancy)
+endif()
+
+# Use C23 by default in case that matters anywhere, but we're going to override the standard to C2y.
+# set(CMAKE_C_STANDARD 23)
+
+# Shared compiler options
+add_compile_options(-std=gnu2y -fdefer-ts)
+
+if (CHOIR_ENABLE_SANITIZERS)
+    add_compile_options(-fsanitize=address,undefined,integer)
+    add_link_options(-fsanitize=address,undefined,integer)
+endif (CHOIR_ENABLE_SANITIZERS)
 
 
 if (MSVC)
     message(STATUS "MSVC version ${MSVC_VERSION}")
     add_compile_options(/utf-8)
+endif ()
+
+if (WIN32)
+    add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
 endif ()
 
 
@@ -55,7 +71,7 @@ endif ()
 set(CHOIR_DRIVER_VERSION ${CMAKE_MATCH_1})
 
 
-set(CHOIR_MODULE_NAMES  COFF Core Driver ELF Source Support)
+set(CHOIR_MODULE_NAMES  COFF Core Driver ELF Source Support Target)
 
 
 set(CHOIR_SHARED_LIBRARY_SOURCES)
@@ -97,6 +113,8 @@ set_target_properties(Choir PROPERTIES
 
 target_include_directories(Choir PUBLIC  choir/include)
 target_include_directories(Choir PRIVATE ${CHOIR_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS})
+
+target_compile_definitions(Choir PRIVATE CHOIR_DYNAMIC CHOIR_EXPORTS)
 
 
 add_executable(choir-driver
@@ -176,6 +194,8 @@ set_target_properties(Cinder PROPERTIES
 
 target_include_directories(Cinder PUBLIC  cinder/include)
 target_include_directories(Cinder PRIVATE ${CINDER_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS})
+
+target_compile_definitions(Cinder PRIVATE CINDER_DYNAMIC CINDER_EXPORTS)
 
 
 # message ("Configuring libCinder ${CINDER_LIBRARY_VERSION} for ${CMAKE_SYSTEM_NAME}")
