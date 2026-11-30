@@ -1,5 +1,3 @@
-// TODO(local): remove libc assert.h
-#include <assert.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,13 +43,13 @@ _choirReadFileText(ChoirString* out_text, const char* file_path)
     size_t buffer_size = file_size + 1;
 
     buffer = malloc(buffer_size);
-    assert(buffer != nullptr);
+    choirAssert(buffer != nullptr);
 
     errno = 0;
     size_t nread = fread(buffer, 1, file_size, f);
     if (ferror(f)) goto fail;
 
-    assert(nread < buffer_size);
+    choirAssert(nread < buffer_size);
     memset(buffer + nread, 0, buffer_size - nread);
 
 success:;
@@ -92,7 +90,7 @@ CHAPI_ATTR ChoirSource* CHAPI_CALL
 choirSource_Create (const char* name, const char* text)
 {
     ChoirSource* result = malloc(sizeof(*result));
-    assert(result != nullptr);
+    choirAssert(result != nullptr);
     *result = (ChoirSource) {
         .name = choirString(name),
         .text = choirString(text),
@@ -125,13 +123,13 @@ choirSource_CreateFromFile (const char* file_path)
     size_t buffer_size = file_size + 1;
 
     buffer = malloc(buffer_size);
-    assert(buffer != nullptr);
+    choirAssert(buffer != nullptr);
 
     errno = 0;
     size_t nread = fread(buffer, 1, file_size, f);
     if (ferror(f)) goto fail;
 
-    assert(nread < buffer_size);
+    choirAssert(nread < buffer_size);
     memset(buffer + nread, 0, buffer_size - nread);
 
     ChoirString text = {
@@ -141,7 +139,7 @@ choirSource_CreateFromFile (const char* file_path)
 
 success:;
     result = malloc(sizeof(*result));
-    assert(result != nullptr);
+    choirAssert(result != nullptr);
 
     *result = (ChoirSource) {
         .name = choirString(file_path),

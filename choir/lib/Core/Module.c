@@ -1,7 +1,5 @@
-// TODO(local): remove libc assert.h
-#include <assert.h>
-
 #include <choir/Core.h>
+#include <choir/Support.h>
 
 #include "Internal.h"
 

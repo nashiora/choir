@@ -1,7 +1,5 @@
-// TODO(local): remove libc assert.h
-#include <assert.h>
-
 #include <choir/Core.h>
+#include <choir/Support.h>
 
 #include "Internal.h"
 
@@ -16,13 +14,13 @@ choirContext_Create  (const ChoirAllocator* allocator, ChoirContext** out_contex
     }
 
     ChoirContext* context = choirAlloc(allocator, sizeof(*context));
-    assert(context != nullptr);
+    choirAssert(context != nullptr);
 
     ChoirArena* string_arena = choirArena_Create(allocator, 64 * 1024);
-    assert(string_arena != nullptr);
+    choirAssert(string_arena != nullptr);
 
     ChoirArena* handle_arena = choirArena_Create(allocator, 64 * 1024);
-    assert(handle_arena != nullptr);
+    choirAssert(handle_arena != nullptr);
 
     *context = (ChoirContext) {
         .allocator = allocator,
@@ -42,7 +40,7 @@ choirContext_Destroy (ChoirContext* context)
     if (context == nullptr) return;
 
     const ChoirAllocator* alloc = context->allocator;
-    assert(alloc != nullptr);
+    choirAssert(alloc != nullptr);
 
     for (size_t i = 0; i < context->modules.count; i++) {
         ChoirModule* module = context->modules.data[i];

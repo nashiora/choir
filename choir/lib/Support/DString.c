@@ -2,8 +2,6 @@
 
 #include <choir/Support.h>
 
-#include "DynamicArray.h"
-
 
 CHAPI_ATTR void CHAPI_CALL
 choirDString_Deinit (ChoirDString* dstring)

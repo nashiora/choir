@@ -8,8 +8,6 @@
 #include <choir/Support.h>
 #include <choir/Target.h>
 
-#include "../Support/DynamicArray.h"
-
 
 static ChoirString _choirArchStrings[] = {
 #define CHOIR_TARGET_ARCH(Id, Name, PointerBits)  [CHOIR_TARGET_ARCH_##Id] = CHOIR_STR_CONST(Name),

@@ -14,17 +14,18 @@ typedef struct ChoirSourceManager ChoirSourceManager;
 
 
 typedef struct ChoirLocation {
-    ChoirSource* source;
+    const ChoirSource* source;
     size_t offset;
     size_t length;
 } ChoirLocation;
 
 typedef struct ChoirLocationInfo {
-    ChoirSource* source;
+    const ChoirSource* source;
     size_t offset;
     size_t length;
     uint64_t line;
     uint64_t column;
+    ChoirString line_text;
 } ChoirLocationInfo;
 
 
@@ -33,12 +34,14 @@ CHAPI_ATTR void                CHAPI_CALL  choirSourceManager_Destroy           
 CHAPI_ATTR ChoirResult         CHAPI_CALL  choirSourceManager_GetSource         (ChoirSourceManager* manager, const char* name, const char* text, ChoirSource** out_source);
 CHAPI_ATTR ChoirResult         CHAPI_CALL  choirSourceManager_GetSourceFromFile (ChoirSourceManager* manager, const char* file_path, ChoirSource** out_source);
 
-
 // CHAPI_ATTR ChoirSource*        CHAPI_CALL  choirSource_Create                   (const ChoirAllocator* allocator, const char* name, const char* text);
 // CHAPI_ATTR ChoirSource*        CHAPI_CALL  choirSource_CreateFromFile           (const ChoirAllocator* allocator, const char* file_path);
 // CHAPI_ATTR void                CHAPI_CALL  choirSource_Destroy                  (ChoirSource* source);
 CHAPI_ATTR ChoirString         CHAPI_CALL  choirSource_GetName                  (const ChoirSource* source);
 CHAPI_ATTR ChoirString         CHAPI_CALL  choirSource_GetText                  (const ChoirSource* source);
+
+CHAPI_ATTR ChoirString         CHAPI_CALL  choirLocation_GetSpelling            (ChoirLocation location);
+CHAPI_ATTR ChoirLocationInfo   CHAPI_CALL  choirLocation_SeekInfo               (ChoirLocation location);
 
 
 #endif /* CHOIR__SOURCE_H_ */

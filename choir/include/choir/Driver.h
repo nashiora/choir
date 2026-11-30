@@ -4,10 +4,11 @@
 
 #include "API.h"
 #include "Result.h"
-#include "Support.h"
 
 
-CHAPI_ATTR ChoirResult CHAPI_CALL  choirMain (int argc, char** argv);
+CHAPI_ATTR const char* CHAPI_CALL  choirDriverVersionString   (CHAPI_VOID);
+
+CHAPI_ATTR ChoirResult CHAPI_CALL  choirDriver_SourceCompiler (int argc, char** argv);
 
 
 #endif /* CHOIR__DRIVER_H_ */

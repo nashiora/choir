@@ -1,11 +1,9 @@
-#include <stdio.h>
-
-#include "version.h"
+#include <cinder/Driver.h>
 
 
 extern int
 main (int argc, char** argv)
 {
-    fprintf(stderr, "Hello, Cinder!\n");
-    return 0;
+    CinderResult result = cinderDriver_ModuleCompiler(argc, argv);
+    return (int) result;
 }

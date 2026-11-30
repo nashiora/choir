@@ -4,6 +4,6 @@
 extern int
 main (int argc, char** argv)
 {
-    ChoirResult result = choirMain(argc, argv);
+    ChoirResult result = choirDriver_SourceCompiler(argc, argv);
     return (int) result;
 }

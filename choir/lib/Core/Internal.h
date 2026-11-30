@@ -6,7 +6,12 @@
 #include <choir/Core.h>
 #include <choir/Support.h>
 
-#include "../Support/DynamicArray.h"
+
+struct ChoirDiagnostics {
+    const ChoirAllocator* allocator;
+    ChoirBool diag_use_color;
+    ChoirDiagnosticLocationFormat diag_loc_format;
+};
 
 
 typedef struct ChoirModules {

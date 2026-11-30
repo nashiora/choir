@@ -1,5 +1,3 @@
-// TODO(local): remove libc assert.h
-#include <assert.h>
 #include <stddef.h>
 #include <stdlib.h>
 
@@ -20,13 +18,13 @@ choirSourceManager_Create (const ChoirAllocator* allocator, ChoirSourceManager**
     }
 
     ChoirSourceManager* manager = choirAlloc(allocator, sizeof(*manager));
-    assert(manager != nullptr);
+    choirAssert(manager != nullptr);
 
     ChoirArena* source_arena = choirArena_Create(allocator, 256 * sizeof(ChoirSource));
-    assert(source_arena != nullptr);
+    choirAssert(source_arena != nullptr);
 
     ChoirArena* text_arena = choirArena_Create(allocator, 0);
-    assert(text_arena != nullptr);
+    choirAssert(text_arena != nullptr);
 
     *manager = (ChoirSourceManager) {
         .allocator = allocator,
@@ -46,7 +44,7 @@ choirSourceManager_Destroy (ChoirSourceManager* manager)
     if (manager == nullptr) return;
 
     const ChoirAllocator* alloc = manager->allocator;
-    assert(alloc != nullptr);
+    choirAssert(alloc != nullptr);
 
     choirArena_Destroy(manager->source_arena);
     choirArena_Destroy(manager->text_arena);
@@ -82,7 +80,7 @@ choirSourceManager_GetSourceFromFile (ChoirSourceManager* manager, const char* f
     if (result != CHOIR_OK) return result;
 
     ChoirSource* source = malloc(sizeof(*source));
-    assert(source != nullptr);
+    choirAssert(source != nullptr);
 
     *source = (ChoirSource) {
         .name = choirString(file_path),

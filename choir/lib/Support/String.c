@@ -31,6 +31,23 @@ choirString_EqualsCString (ChoirString a, const char* b)
 }
 
 
+CHAPI_ATTR ChoirString CHAPI_CALL
+choirString_Slice (ChoirString string, size_t offset, size_t length)
+{
+    if (offset >= string.count) return CHOIR_STR_EMPTY;
+
+    size_t max_length = string.count - offset;
+    if (length > max_length) length = max_length;
+
+    if (length == 0) return CHOIR_STR_EMPTY;
+
+    return (ChoirString) {
+        .data = string.data + offset,
+        .count = length,
+    };
+}
+
+
 CHAPI_ATTR size_t CHAPI_CALL
 choirString_SplitInto (ChoirString string, char c, ChoirString* pieces, size_t pieces_capacity)
 {

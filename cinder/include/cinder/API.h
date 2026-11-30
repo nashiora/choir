@@ -20,5 +20,11 @@
 #  define CNDAPI_FUNC
 #endif
 
+#if (defined(__STDC_VERSION__) && (__STDC_VERSION__ - 0) > 202000L) || defined(__cplusplus)
+#  define CNDAPI_VOID
+#else
+#  define CNDAPI_VOID  void
+#endif
+
 
 #endif /* CINDER__API_H_ */

@@ -1,4 +1,3 @@
-#include <assert.h>
 #include <stdlib.h>
 
 #include <choir/API.h>
@@ -15,7 +14,7 @@ choirArena_Create (const ChoirAllocator* allocator, size_t block_size)
     }
 
     ChoirArena* arena = choirAlloc(allocator, sizeof(*arena));
-    assert(arena != nullptr);
+    choirAssert(arena != nullptr);
 
     *arena = (ChoirArena) {
         .allocator = allocator,
@@ -31,7 +30,7 @@ choirArena_Destroy (ChoirArena* arena)
     if (arena == nullptr) return;
 
     const ChoirAllocator* allocator = arena->allocator;
-    assert(allocator != nullptr);
+    choirAssert(allocator != nullptr);
 
     for (ChoirArenaBlock* block = arena->blocks; block != nullptr; ) {
         ChoirArenaBlock* next_block = block->next;
@@ -51,11 +50,11 @@ choirArena_Alloc (ChoirArena* arena, size_t size)
     if (arena == nullptr || size == 0) return nullptr;
 
     size_t alignment = _Alignof(max_align_t);
-    assert(alignment > 0);
+    choirAssert(alignment > 0);
 
     size = _choirAlign(size, alignment);
-    assert(size > 0);
-    assert(0 == size % alignment);
+    choirAssert(size > 0);
+    choirAssert(0 == size % alignment);
 
     ChoirArenaBlock* alloc_block = arena->blocks;
     while (alloc_block != nullptr && alloc_block->capacity - _choirAlign(alloc_block->allocated, alignment) < size) {
@@ -64,16 +63,16 @@ choirArena_Alloc (ChoirArena* arena, size_t size)
 
     if (alloc_block == nullptr) {
         const ChoirAllocator* allocator = arena->allocator;
-        assert(allocator != nullptr);
+        choirAssert(allocator != nullptr);
 
         alloc_block = choirAlloc(allocator, sizeof(*alloc_block));
-        assert(alloc_block != nullptr);
+        choirAssert(alloc_block != nullptr);
 
         size_t block_capacity = arena->block_size;
         if (block_capacity < size) block_capacity = size;
 
         void* block_memory = choirAlloc(allocator, block_capacity);
-        assert(block_memory != nullptr);
+        choirAssert(block_memory != nullptr);
 
         *alloc_block = (ChoirArenaBlock) {
             .capacity = block_capacity,

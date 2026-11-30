@@ -1,5 +1,3 @@
-// TODO(local): remove libc assert.h
-#include <assert.h>
 #include <stdcountof.h>
 #include <stddefer.h>
 #include <string.h>
@@ -171,7 +169,7 @@ choirTriple_Parse (const char* data_cstring, ChoirTriple* out_triple)
                 } while (i < pos);
             }
 
-            assert(pos < pieces.count && choirString_Equals(pieces.data[pos], piece) && "piece moved wrong");
+            choirAssertM(pos < pieces.count && choirString_Equals(pieces.data[pos], piece), "piece moved wrong");
             found[pos] = CHOIR_TRUE;
             break;
         }

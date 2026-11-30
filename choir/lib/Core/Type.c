@@ -1,6 +1,3 @@
-// TODO(local): remove libc assert.h
-#include <assert.h>
-
 #include <choir/Core.h>
 
 #include "Internal.h"
@@ -9,7 +6,7 @@
 ChoirType* CHAPI_CALL
 _choirType_Create (ChoirContext* context, ChoirTypeKind kind)
 {
-    assert(context != nullptr);
+    choirAssert(context != nullptr);
 
     ChoirType* type = choirArena_Alloc(context->handle_arena, sizeof(*type));
     *type = (ChoirType) {
@@ -45,7 +42,7 @@ choirType_GetSizeInBits (ChoirType* type)
 
     if (type->bit_width == UINT32_MAX) {
         switch (type->kind) {
-            default: assert(false && "unhandled (or impossible) choir type kind in choirType_GetSizeInBits");
+            default: choirAssertF(false, "unhandled (or impossible) choir type kind in choirType_GetSizeInBits %d", type->kind);
         }
     }
 

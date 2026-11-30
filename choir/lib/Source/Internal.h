@@ -6,8 +6,6 @@
 #include <choir/Source.h>
 #include <choir/Support.h>
 
-#include "../Support/DynamicArray.h"
-
 
 struct ChoirSource {
     ChoirSourceManager* manager;

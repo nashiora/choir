@@ -1,4 +1,3 @@
-#include <assert.h>
 #include <stdcountof.h>
 #include <stddefer.h>
 #include <stdio.h>
@@ -12,7 +11,7 @@
 
 
 CHAPI_ATTR ChoirResult CHAPI_CALL
-choirMain (int argc, char** argv)
+choirDriver_SourceCompiler (int argc, char** argv)
 {
     ChoirResult result = CHOIR_ERROR;
 
@@ -33,7 +32,7 @@ choirMain (int argc, char** argv)
     fputc('\n', stderr);
 
     const ChoirAllocator* allocator = choirLibCAllocator();
-    assert(allocator != NULL);
+    choirAssert(allocator != NULL);
 
     ChoirContext* context;
     CHOIR_TRY(choirContext_Create(allocator, &context));
@@ -48,11 +47,11 @@ choirMain (int argc, char** argv)
     /*
     ChoirSourceManager* source_manager;
     CHOIR_TRY(choirSourceManager_Create(allocator, &source_manager));
-    assert(source_manager != NULL);
+    choirAssert(source_manager != NULL);
 
     ChoirSource* source;
     CHOIR_TRY(choirSourceManager_GetSourceFromFile(source_manager, "choir/src/choir.c", &source));
-    assert(source != NULL);
+    choirAssert(source != NULL);
 
     ChoirString source_name = choirSource_GetName(source);
     ChoirString source_text = choirSource_GetText(source);

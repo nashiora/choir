@@ -76,6 +76,7 @@ set(CHOIR_MODULE_NAMES  COFF Core Driver ELF Source Support Target)
 
 set(CHOIR_SHARED_LIBRARY_SOURCES)
 set(CHOIR_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS)
+set(CHOIR_STATIC_LIBRARIES)
 
 macro (add_choir_static_library module_name)
     file(GLOB  "CHOIR_MODULE_SOURCES_${module_name}"  choir/lib/${module_name}/*.c)
@@ -86,6 +87,7 @@ macro (add_choir_static_library module_name)
     add_library(Choir${module_name} STATIC
         ${CHOIR_MODULE_SOURCES_${module_name}}
     )
+    list(APPEND CHOIR_STATIC_LIBRARIES Choir${module_name})
 
     set_target_properties(Choir${module_name} PROPERTIES
         VERSION        ${CHOIR_LIBRARY_VERSION}
@@ -151,7 +153,7 @@ endif ()
 set(CINDER_DRIVER_VERSION ${CMAKE_MATCH_1})
 
 
-set(CINDER_MODULE_NAMES  AST CodeGen Core Lex Parse Sema)
+set(CINDER_MODULE_NAMES  AST CodeGen Core Driver FrontEnd)
 
 
 set(CINDER_SHARED_LIBRARY_SOURCES)
@@ -175,7 +177,8 @@ macro (add_cinder_static_library module_name)
     )
 
     target_include_directories(Cinder${module_name} PUBLIC   cinder/include)
-    target_include_directories(Cinder${module_name} PRIVATE  cinder/lib/${module_name})
+    target_include_directories(Cinder${module_name} PRIVATE  choir/include cinder/lib/${module_name})
+    target_link_libraries(Cinder${module_name} PRIVATE ${CHOIR_STATIC_LIBRARIES})
 endmacro ()
 
 
@@ -193,9 +196,11 @@ set_target_properties(Cinder PROPERTIES
 )
 
 target_include_directories(Cinder PUBLIC  cinder/include)
-target_include_directories(Cinder PRIVATE ${CINDER_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS})
+target_include_directories(Cinder PRIVATE choir/include ${CINDER_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS})
 
 target_compile_definitions(Cinder PRIVATE CINDER_DYNAMIC CINDER_EXPORTS)
+
+target_link_libraries(Cinder PRIVATE Choir)
 
 
 # message ("Configuring libCinder ${CINDER_LIBRARY_VERSION} for ${CMAKE_SYSTEM_NAME}")
@@ -211,9 +216,12 @@ set_target_properties(cinder-cc PROPERTIES
 )
 
 target_include_directories(cinder-cc PRIVATE
+    "choir/include"
     "cinder/include"
     "cinder/src"
 )
+
+target_link_libraries(cinder-cc PRIVATE ${CHOIR_STATIC_LIBRARIES})
 
 
 add_executable(cinder-cndc
@@ -227,9 +235,12 @@ set_target_properties(cinder-cndc PROPERTIES
 )
 
 target_include_directories(cinder-cndc PRIVATE
+    "choir/include"
     "cinder/include"
     "cinder/src"
 )
+
+target_link_libraries(cinder-cndc PRIVATE ${CHOIR_STATIC_LIBRARIES})
 
 
 add_executable(cinder-driver
@@ -243,9 +254,12 @@ set_target_properties(cinder-driver PROPERTIES
 )
 
 target_include_directories(cinder-driver PRIVATE
+    "choir/include"
     "cinder/include"
     "cinder/src"
 )
+
+target_link_libraries(cinder-driver PRIVATE ${CHOIR_STATIC_LIBRARIES})
 
 
 # == Done : )
