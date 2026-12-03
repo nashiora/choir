@@ -79,24 +79,25 @@ set(CHOIR_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS)
 set(CHOIR_STATIC_LIBRARIES)
 
 macro (add_choir_static_library module_name)
+    string(TOLOWER ${module_name} module_name_lower)
     file(GLOB  "CHOIR_MODULE_SOURCES_${module_name}"  choir/lib/${module_name}/*.c)
 
     list(APPEND CHOIR_SHARED_LIBRARY_SOURCES  ${CHOIR_MODULE_SOURCES_${module_name}})
     list(APPEND CHOIR_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS  choir/lib/${module_name})
 
-    add_library(Choir${module_name} STATIC
+    add_library(libchoir_${module_name_lower} STATIC
         ${CHOIR_MODULE_SOURCES_${module_name}}
     )
-    list(APPEND CHOIR_STATIC_LIBRARIES Choir${module_name})
+    list(APPEND CHOIR_STATIC_LIBRARIES libchoir_${module_name_lower})
 
-    set_target_properties(Choir${module_name} PROPERTIES
+    set_target_properties(libchoir_${module_name_lower} PROPERTIES
         VERSION        ${CHOIR_LIBRARY_VERSION}
         PUBLIC_HEADER  choir/include
-        OUTPUT_NAME    Choir${module_name}
+        OUTPUT_NAME    "choir-${module_name_lower}"
     )
 
-    target_include_directories(Choir${module_name} PUBLIC   choir/include)
-    target_include_directories(Choir${module_name} PRIVATE  choir/lib/${module_name})
+    target_include_directories(libchoir_${module_name_lower} PUBLIC   choir/include)
+    target_include_directories(libchoir_${module_name_lower} PRIVATE  choir/lib/${module_name})
 endmacro ()
 
 
@@ -105,31 +106,31 @@ foreach (module_name ${CHOIR_MODULE_NAMES})
 endforeach ()
 
 
-add_library(Choir SHARED ${CHOIR_SHARED_LIBRARY_SOURCES})
+add_library(libchoir SHARED ${CHOIR_SHARED_LIBRARY_SOURCES})
 
-set_target_properties(Choir PROPERTIES
+set_target_properties(libchoir PROPERTIES
     VERSION        ${CHOIR_LIBRARY_VERSION}
     PUBLIC_HEADER  choir/include
-    OUTPUT_NAME    Choir
+    OUTPUT_NAME    choir
 )
 
-target_include_directories(Choir PUBLIC  choir/include)
-target_include_directories(Choir PRIVATE ${CHOIR_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS})
+target_include_directories(libchoir PUBLIC  choir/include)
+target_include_directories(libchoir PRIVATE ${CHOIR_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS})
 
-target_compile_definitions(Choir PRIVATE CHOIR_DYNAMIC CHOIR_EXPORTS)
+target_compile_definitions(libchoir PRIVATE CHOIR_DYNAMIC CHOIR_EXPORTS)
 
 
-add_executable(choir-driver
+add_executable(choir
     choir/src/choir.c
     ${CHOIR_SHARED_LIBRARY_SOURCES}
 )
 
-set_target_properties(choir-driver PROPERTIES
+set_target_properties(choir PROPERTIES
     VERSION      ${CHOIR_DRIVER_VERSION}
     OUTPUT_NAME  choir
 )
 
-target_include_directories(choir-driver PRIVATE
+target_include_directories(choir PRIVATE
     "choir/include"
     "choir/src"
 )
@@ -153,32 +154,32 @@ endif ()
 set(CINDER_DRIVER_VERSION ${CMAKE_MATCH_1})
 
 
-set(CINDER_MODULE_NAMES  AST CodeGen Core Driver FrontEnd)
+set(CINDER_MODULE_NAMES  CodeGen Core Driver FrontEnd)
 
 
 set(CINDER_SHARED_LIBRARY_SOURCES)
 set(CINDER_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS)
 
 macro (add_cinder_static_library module_name)
+    string(TOLOWER ${module_name} module_name_lower)
     file(GLOB  CINDER_MODULE_SOURCES_${module_name}  cinder/lib/${module_name}/*.c)
-
 
     list(APPEND CINDER_SHARED_LIBRARY_SOURCES  ${CINDER_MODULE_SOURCES_${module_name}})
     list(APPEND CINDER_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS  cinder/lib/${module_name})
 
-    add_library(Cinder${module_name} STATIC
+    add_library(libcinder_${module_name_lower} STATIC
         ${CINDER_MODULE_SOURCES_${module_name}}
     )
 
-    set_target_properties(Cinder${module_name} PROPERTIES
+    set_target_properties(libcinder_${module_name_lower} PROPERTIES
         VERSION        ${CINDER_LIBRARY_VERSION}
         PUBLIC_HEADER  cinder/include
-        OUTPUT_NAME    Cinder${module_name}
+        OUTPUT_NAME    "cinder-${module_name_lower}"
     )
 
-    target_include_directories(Cinder${module_name} PUBLIC   cinder/include)
-    target_include_directories(Cinder${module_name} PRIVATE  choir/include cinder/lib/${module_name})
-    target_link_libraries(Cinder${module_name} PRIVATE ${CHOIR_STATIC_LIBRARIES})
+    target_include_directories(libcinder_${module_name_lower} PUBLIC   cinder/include)
+    target_include_directories(libcinder_${module_name_lower} PRIVATE  choir/include cinder/lib/${module_name})
+    target_link_libraries(libcinder_${module_name_lower} PRIVATE ${CHOIR_STATIC_LIBRARIES})
 endmacro ()
 
 
@@ -187,79 +188,42 @@ foreach (module_name ${CINDER_MODULE_NAMES})
 endforeach ()
 
 
-add_library(Cinder SHARED ${CINDER_SHARED_LIBRARY_SOURCES})
+add_library(libcinder SHARED ${CINDER_SHARED_LIBRARY_SOURCES})
 
-set_target_properties(Cinder PROPERTIES
+set_target_properties(libcinder PROPERTIES
     VERSION        ${CINDER_LIBRARY_VERSION}
     PUBLIC_HEADER  cinder/include
     OUTPUT_NAME    Cinder
 )
 
-target_include_directories(Cinder PUBLIC  cinder/include)
-target_include_directories(Cinder PRIVATE choir/include ${CINDER_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS})
+target_include_directories(libcinder PUBLIC  cinder/include)
+target_include_directories(libcinder PRIVATE choir/include ${CINDER_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS})
 
-target_compile_definitions(Cinder PRIVATE CINDER_DYNAMIC CINDER_EXPORTS)
+target_compile_definitions(libcinder PRIVATE CINDER_DYNAMIC CINDER_EXPORTS)
 
-target_link_libraries(Cinder PRIVATE Choir)
+target_link_libraries(libcinder PRIVATE libchoir)
 
 
 # message ("Configuring libCinder ${CINDER_LIBRARY_VERSION} for ${CMAKE_SYSTEM_NAME}")
 
-add_executable(cinder-cc
-    cinder/src/cinder-cc.c
-    ${CINDER_SHARED_LIBRARY_SOURCES}
-)
 
-set_target_properties(cinder-cc PROPERTIES
-    VERSION      ${CINDER_DRIVER_VERSION}
-    OUTPUT_NAME  cinder-cc
-)
-
-target_include_directories(cinder-cc PRIVATE
-    "choir/include"
-    "cinder/include"
-    "cinder/src"
-)
-
-target_link_libraries(cinder-cc PRIVATE ${CHOIR_STATIC_LIBRARIES})
-
-
-add_executable(cinder-cndc
-    cinder/src/cinder-cndc.c
-    ${CINDER_SHARED_LIBRARY_SOURCES}
-)
-
-set_target_properties(cinder-cndc PROPERTIES
-    VERSION      ${CINDER_DRIVER_VERSION}
-    OUTPUT_NAME  cinder-cndc
-)
-
-target_include_directories(cinder-cndc PRIVATE
-    "choir/include"
-    "cinder/include"
-    "cinder/src"
-)
-
-target_link_libraries(cinder-cndc PRIVATE ${CHOIR_STATIC_LIBRARIES})
-
-
-add_executable(cinder-driver
+add_executable(cinder
     cinder/src/cinder.c
     ${CINDER_SHARED_LIBRARY_SOURCES}
 )
 
-set_target_properties(cinder-driver PROPERTIES
+set_target_properties(cinder PROPERTIES
     VERSION      ${CINDER_DRIVER_VERSION}
     OUTPUT_NAME  cinder
 )
 
-target_include_directories(cinder-driver PRIVATE
+target_include_directories(cinder PRIVATE
     "choir/include"
     "cinder/include"
     "cinder/src"
 )
 
-target_link_libraries(cinder-driver PRIVATE ${CHOIR_STATIC_LIBRARIES})
+target_link_libraries(cinder PRIVATE ${CHOIR_STATIC_LIBRARIES})
 
 
 # == Done : )
