@@ -1,3 +1,4 @@
+#include <inttypes.h>
 #include <stdio.h>
 #include <stddefer.h>
 
@@ -57,9 +58,14 @@ _cinderDriver_ModuleCompiler (const CinderDriverModuleCompilerArgs* args)
 
     CinderToken* toks = cinderTokenizeSource(unit, source);
     for (CinderToken* tok = toks; tok != nullptr && cinderToken_GetKind(tok) != CINDER_TOKEN_EOF; tok = cinderToken_GetNext(tok)) {
+        CinderTokenKind kind = cinderToken_GetKind(tok);
         ChoirLocation loc = cinderToken_GetLocation(tok);
         ChoirString spelling = cinderToken_GetSpelling(tok);
         choirDiag_Issue(diags, CHOIR_DIAG_NOTE, loc, "[" CHOIR_STR_FMT "]", CHOIR_STR_ARG(spelling));
+        if (kind == CINDER_TOKEN_CONST_INTEGER) {
+            uint64_t integer_value = cinderToken_GetConstIntegerValue(tok);
+            choirDiag_Issue(diags, CHOIR_DIAG_NOTE, loc, "  const_integer = %" PRIu64 " (hex %X)", integer_value, integer_value);
+        }
     }
 
     return CINDER_OK;

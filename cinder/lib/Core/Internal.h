@@ -6,10 +6,7 @@
 #include <choir/Support.h>
 
 #include <cinder/API.h>
-#include <cinder/AST.h>
 #include <cinder/Core.h>
-
-#include "../AST/Internal.h"
 
 
 struct CinderTranslationUnit {
@@ -24,6 +21,19 @@ struct CinderTranslationUnit {
     ChoirArena* string_arena;
 
     ChoirArena* token_arena;
+};
+
+
+struct CinderToken {
+    CinderToken* next;
+    CinderTokenKind kind;
+    ChoirLocation location;
+    union {
+        uint64_t const_integer;
+        double const_floating;
+        ChoirString const_string;
+        uint32_t const_char;
+    };
 };
 
 
