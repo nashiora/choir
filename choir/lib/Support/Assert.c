@@ -16,5 +16,6 @@ _choirAssert_TriggerImpl (const char* file_name, int line_no, const char* functi
     va_end(v);
     fprintf(stderr, "\n  Failed condition: %s\n", condition);
     fflush(stderr);
-    abort();
+    // abort();
+    exit(1);
 }
