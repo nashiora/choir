@@ -193,7 +193,7 @@ add_library(libcinder SHARED ${CINDER_SHARED_LIBRARY_SOURCES})
 set_target_properties(libcinder PROPERTIES
     VERSION        ${CINDER_LIBRARY_VERSION}
     PUBLIC_HEADER  cinder/include
-    OUTPUT_NAME    Cinder
+    OUTPUT_NAME    cinder
 )
 
 target_include_directories(libcinder PUBLIC  cinder/include)
