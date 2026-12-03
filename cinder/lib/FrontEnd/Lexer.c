@@ -1,5 +1,6 @@
 #include <ctype.h>
 #include <limits.h>
+#include <stdcountof.h>
 #include <string.h>
 
 #include <choir/Support.h>
@@ -19,7 +20,127 @@ typedef struct CinderLexer {
 } CinderLexer;
 
 
-static void CNDAPI_CALL  _cinderReadToken_RomanNumeral (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
+static ChoirString _cinderKeywords[] = {
+    CHOIR_STR_CONST("__ffi_char"),
+    CHOIR_STR_CONST("__ffi_int"),
+    CHOIR_STR_CONST("__ffi_isize"),
+    CHOIR_STR_CONST("__ffi_long"),
+    CHOIR_STR_CONST("__ffi_longlong"),
+    CHOIR_STR_CONST("__ffi_ptrdiff"),
+    CHOIR_STR_CONST("__ffi_schar"),
+    CHOIR_STR_CONST("__ffi_short"),
+    CHOIR_STR_CONST("__ffi_size"),
+    CHOIR_STR_CONST("__ffi_swchar"),
+    CHOIR_STR_CONST("__ffi_uchar"),
+    CHOIR_STR_CONST("__ffi_uint"),
+    CHOIR_STR_CONST("__ffi_ulong"),
+    CHOIR_STR_CONST("__ffi_ulonglong"),
+    CHOIR_STR_CONST("__ffi_ushort"),
+    CHOIR_STR_CONST("__ffi_uwchar"),
+    CHOIR_STR_CONST("__ffi_wchar"),
+    CHOIR_STR_CONST("alignas"),
+    CHOIR_STR_CONST("alignof"),
+    CHOIR_STR_CONST("asm"),
+    CHOIR_STR_CONST("assert"),
+    CHOIR_STR_CONST("bool"),
+    CHOIR_STR_CONST("break"),
+    CHOIR_STR_CONST("case"),
+    CHOIR_STR_CONST("cast"),
+    CHOIR_STR_CONST("catch"),
+    CHOIR_STR_CONST("char"),
+    CHOIR_STR_CONST("const"),
+    // CHOIR_STR_CONST("constexpr"),
+    CHOIR_STR_CONST("continue"),
+    CHOIR_STR_CONST("countof"),
+    CHOIR_STR_CONST("default"),
+    CHOIR_STR_CONST("defer"),
+    CHOIR_STR_CONST("delete"),
+    CHOIR_STR_CONST("discard"),
+    CHOIR_STR_CONST("do"),
+    CHOIR_STR_CONST("double"),
+    CHOIR_STR_CONST("else"),
+    CHOIR_STR_CONST("ensures"),
+    CHOIR_STR_CONST("enum"),
+    CHOIR_STR_CONST("extern"),
+    CHOIR_STR_CONST("export"),
+    CHOIR_STR_CONST("fallthrough"),
+    CHOIR_STR_CONST("false"),
+    CHOIR_STR_CONST("fault"),
+    CHOIR_STR_CONST("float"),
+    CHOIR_STR_CONST("for"),
+    CHOIR_STR_CONST("foreign"),
+    CHOIR_STR_CONST("function"),
+    CHOIR_STR_CONST("goto"),
+    CHOIR_STR_CONST("if"),
+    CHOIR_STR_CONST("import"),
+    CHOIR_STR_CONST("inline"),
+    CHOIR_STR_CONST("int"),
+    // CHOIR_STR_CONST("isz"),
+    CHOIR_STR_CONST("long"),
+    CHOIR_STR_CONST("module"),
+    CHOIR_STR_CONST("nameof"),
+    CHOIR_STR_CONST("new"),
+    // CHOIR_STR_CONST("nil"),
+    CHOIR_STR_CONST("null"),
+    // CHOIR_STR_CONST("nullptr"),
+    CHOIR_STR_CONST("offsetof"),
+    CHOIR_STR_CONST("operator"),
+    CHOIR_STR_CONST("rankof"),
+    CHOIR_STR_CONST("register"),
+    CHOIR_STR_CONST("return"),
+    CHOIR_STR_CONST("requires"),
+    CHOIR_STR_CONST("short"),
+    // CHOIR_STR_CONST("signed"),
+    CHOIR_STR_CONST("sizeof"),
+    CHOIR_STR_CONST("static"),
+    CHOIR_STR_CONST("static_assert"),
+    CHOIR_STR_CONST("struct"),
+    CHOIR_STR_CONST("switch"),
+    CHOIR_STR_CONST("sz"),
+    CHOIR_STR_CONST("template"),
+    CHOIR_STR_CONST("test"),
+    CHOIR_STR_CONST("thread_local"),
+    CHOIR_STR_CONST("throw"),
+    CHOIR_STR_CONST("throws"),
+    CHOIR_STR_CONST("true"),
+    CHOIR_STR_CONST("try"),
+    CHOIR_STR_CONST("typedef"),
+    CHOIR_STR_CONST("typeof"),
+    CHOIR_STR_CONST("typeof_unqual"),
+    CHOIR_STR_CONST("uchar"),
+    CHOIR_STR_CONST("uint"),
+    CHOIR_STR_CONST("ulong"),
+    CHOIR_STR_CONST("uncreachable"),
+    CHOIR_STR_CONST("ushort"),
+    CHOIR_STR_CONST("usz"),
+    CHOIR_STR_CONST("union"),
+    // CHOIR_STR_CONST("unsigned"),
+    CHOIR_STR_CONST("varargs"),
+    CHOIR_STR_CONST("variant"),
+    CHOIR_STR_CONST("void"),
+    CHOIR_STR_CONST("volatile"),
+    CHOIR_STR_CONST("while"),
+    CHOIR_STR_CONST("xyzzy"),
+    CHOIR_STR_CONST("yield"),
+};
+
+
+typedef enum CinderAlnumTokenClass {
+    CINDER_ALNUM_CLASS_IDENT_OR_KEYWORD,
+    CINDER_ALNUM_CLASS_INTEGER,
+    CINDER_ALNUM_CLASS_RADIX_INTEGER,
+    CINDER_ALNUM_CLASS_FLOATING,
+    CINDER_ALNUM_CLASS_RADIX_FLOATING,
+} CinderAlnumTokenClass;
+
+static CinderAlnumTokenClass CNDAPI_CALL  _cinderLexer_ClassifyAlnumToken (CinderLexer* lexer, const char* cur);
+
+static void                  CNDAPI_CALL  _cinderReadToken_RomanNumeral   (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
+static void                  CNDAPI_CALL  _cinderReadToken_IdentOrKeyword (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
+static void                  CNDAPI_CALL  _cinderReadToken_Integer        (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
+static void                  CNDAPI_CALL  _cinderReadToken_RadixInteger   (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
+static void                  CNDAPI_CALL  _cinderReadToken_Floating       (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
+static void                  CNDAPI_CALL  _cinderReadToken_RadixFloating  (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
 
 
 static CinderToken* CNDAPI_CALL
@@ -32,6 +153,7 @@ _cinderReadToken (CinderLexer* lexer, const char** rest, const char* cur)
         .location.length = 1,
     };
 retrytok:;
+    const char* begin = cur;
     tok->location.offset = cur - lexer->source_begin;
 
     if (*cur == 0) {
@@ -82,13 +204,95 @@ readtok:;
         goto endtok;
     }
 
+    if (isalnum(*cur) || *cur == '_') {
+        CinderAlnumTokenClass tok_class = _cinderLexer_ClassifyAlnumToken(lexer, cur);
+        const char* cur_check = cur;
+        switch (tok_class) {
+            case CINDER_ALNUM_CLASS_IDENT_OR_KEYWORD: _cinderReadToken_IdentOrKeyword(lexer, tok, &cur, cur); break;
+            case CINDER_ALNUM_CLASS_INTEGER:          _cinderReadToken_Integer       (lexer, tok, &cur, cur); break;
+            case CINDER_ALNUM_CLASS_RADIX_INTEGER:    _cinderReadToken_RadixInteger  (lexer, tok, &cur, cur); break;
+            case CINDER_ALNUM_CLASS_FLOATING:         _cinderReadToken_Floating      (lexer, tok, &cur, cur); break;
+            case CINDER_ALNUM_CLASS_RADIX_FLOATING:   _cinderReadToken_RadixFloating (lexer, tok, &cur, cur); break;
+            default: choirAssertF(false, "unexpected alnum token class %d in Cinder lexer", (int) tok_class); break;
+        }
+        choirAssert(cur > cur_check);
+        goto endtok;
+    }
+
+    if (ispunct(*cur)) {
+        cur++;
+        tok->kind = CINDER_TOKEN_PUNCT;
+        goto endtok;
+    }
+
+    cinderDiag_UnexpectedCharacterInSource(lexer->unit, tok, *cur);
+
 endtok:;
     choirAssert(tok->kind != CINDER_TOKEN_INVALID);
-    tok->location.length = (cur - lexer->source_begin) - tok->location.offset;
+    tok->location.length = cur - begin;
     choirAssert(tok->location.length > 0);
+
+    if (tok->kind == CINDER_TOKEN_IDENT) {
+        ChoirString spelling = cinderToken_GetSpelling(tok);
+        for (size_t i = 0; i < countof(_cinderKeywords); i++) {
+            ChoirString kw = _cinderKeywords[i];
+            if (choirString_Equals(spelling, kw)) {
+                tok->kind = CINDER_TOKEN_KEYWORD;
+                break;
+            }
+        }
+    }
 
     *rest = cur;
     return tok;
+}
+
+
+static CinderAlnumTokenClass CNDAPI_CALL
+_cinderLexer_ClassifyAlnumToken (CinderLexer* lexer, const char* cur)
+{
+    // if it's not a digit then it's a non-digit identifier character, which is simple enough.
+    if (!isdigit(*cur)) return CINDER_ALNUM_CLASS_IDENT_OR_KEYWORD;
+
+    // skip any other digits (will still possibly be a digit regardless)
+    while (isdigit(*cur)) cur++;
+
+    // this is either a radix-specified integer or floating constant. (radix cannot contain '_', so that's specifically what we were checking for up to this point)
+    if (*cur == '#') {
+        cur++;
+        while (*cur != 0 && (isalnum(*cur) || *cur == '_')) cur++;
+        if (*cur == '.') return CINDER_ALNUM_CLASS_RADIX_FLOATING;
+        return CINDER_ALNUM_CLASS_RADIX_INTEGER;
+    }
+
+    // otherwise, it's still up in the air what it actually is.
+    // we've eaten up digits until this point, but just in case we're also going to eat up '_' surrounded by digits:
+
+    // first, check if this is any number of '_' followed by a digit and continue looking for a number if so (otherwise it's an identifier).
+    if (*cur == '_') goto check_underscores;
+
+    // now, as long as we still have digits we'll attempt to skip nested underscores.
+    while (isdigit(*cur)) {
+        cur++;
+        // we always encounter a digit first
+        if (*cur == '_') {
+        check_underscores:;
+            cur++;
+            while (*cur == '_') cur++;
+            // if the underscores did not precede a digit, this is an identifier.
+            if (!isdigit(*cur)) return CINDER_ALNUM_CLASS_IDENT_OR_KEYWORD;
+            // NOTE(local): we don't skip the digit here, we let the loop take over again so that '1_2_3' is still recognized as a valid digit.
+        }
+    }
+
+    // if this is still a digit and a '.' is encountered, this is a floating constant (even if there's no following digit, that's an error later).
+    if (*cur == '.') return CINDER_ALNUM_CLASS_FLOATING;
+
+    // if there's an alpha (or '_', but that should already be checked above) then this is now an identifier.
+    if (isalpha(*cur)) return CINDER_ALNUM_CLASS_IDENT_OR_KEYWORD;
+
+    // otherwise this should be the end of an integer.
+    return CINDER_ALNUM_CLASS_INTEGER;
 }
 
 
@@ -194,4 +398,42 @@ _cinderReadToken_RomanNumeral (CinderLexer* lexer, CinderToken* tok, const char*
     tok->kind = CINDER_TOKEN_CONST_INTEGER;
     tok->const_integer = integer_value;
     *rest = cur;
+}
+
+
+static void CNDAPI_CALL
+_cinderReadToken_IdentOrKeyword (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur)
+{
+    const char* begin = cur;
+    while (*cur != 0 && (isalnum(*cur) || *cur == '_')) cur++;
+    tok->kind = CINDER_TOKEN_IDENT;
+    *rest = cur;
+}
+
+
+static void CNDAPI_CALL
+_cinderReadToken_Integer (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur)
+{
+    choirAssertM(false, "_cinderReadToken_Integer");
+}
+
+
+static void CNDAPI_CALL
+_cinderReadToken_RadixInteger (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur)
+{
+    choirAssertM(false, "_cinderReadToken_RadixInteger");
+}
+
+
+static void CNDAPI_CALL
+_cinderReadToken_Floating (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur)
+{
+    choirAssertM(false, "_cinderReadToken_Floating");
+}
+
+
+static void CNDAPI_CALL
+_cinderReadToken_RadixFloating (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur)
+{
+    choirAssertM(false, "_cinderReadToken_RadixFloating");
 }

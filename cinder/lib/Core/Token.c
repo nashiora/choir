@@ -3,6 +3,17 @@
 #include "Internal.h"
 
 
+CNDAPI_ATTR const char* CNDAPI_CALL
+cinderTokenKind_GetName (CinderTokenKind kind)
+{
+    switch (kind) {
+        default: return "unknown";
+#define CINDER_TOKEN(Id) case CINDER_TOKEN_##Id: return #Id;
+#include <cinder/TokenKindX.h>
+    }
+}
+
+
 CNDAPI_ATTR CinderToken* CNDAPI_CALL
 cinderToken_GetNext (const CinderToken* tok)
 {

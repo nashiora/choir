@@ -27,6 +27,8 @@ CNDAPI_ATTR CinderTranslationUnit* CNDAPI_CALL  cinderTranslationUnit_Create    
 CNDAPI_ATTR void                   CNDAPI_CALL  cinderTranslationUnit_Destroy        (CinderTranslationUnit* unit);
 CNDAPI_ATTR ChoirDiagnostics*      CNDAPI_CALL  cinderTranslationUnit_GetDiagnostics (CinderTranslationUnit* unit);
 
+CNDAPI_ATTR const char*            CNDAPI_CALL  cinderTokenKind_GetName              (CinderTokenKind kind);
+
 CNDAPI_ATTR CinderToken*           CNDAPI_CALL  cinderToken_GetNext                  (const CinderToken* tok);
 CNDAPI_ATTR ChoirLocation          CNDAPI_CALL  cinderToken_GetLocation              (const CinderToken* tok);
 CNDAPI_ATTR CinderTokenKind        CNDAPI_CALL  cinderToken_GetKind                  (const CinderToken* tok);
@@ -45,9 +47,10 @@ CNDAPI_ATTR ChoirString            CNDAPI_CALL  cinderToken_GetConstStringValue 
 
 /* and all the 'wrapper' diagnostic calls can go down here at the bottom. */
 
+CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_UnexpectedCharacterInSource   (CinderTranslationUnit* unit, CinderToken* tok, int32_t c);
 CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_UnfinishedBlockComment        (CinderTranslationUnit* unit, CinderToken* tok, uint32_t nesting);
 // CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_TooManyRomanDigitsInARow      (CinderTranslationUnit* unit, CinderToken* tok, char digit_char);
-CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_RomanNumeralDigitsOutOfOrder  (CinderTranslationUnit* unit, CinderToken* tok, char prev_digit, char next_digit);
-CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_ExtraCharactersInRomanNumeral (CinderTranslationUnit* unit, CinderToken* tok, char c);
+CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_RomanNumeralDigitsOutOfOrder  (CinderTranslationUnit* unit, CinderToken* tok, int32_t prev_digit, int32_t next_digit);
+CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_ExtraCharactersInRomanNumeral (CinderTranslationUnit* unit, CinderToken* tok, int32_t c);
 
 #endif /* CINDER__CORE_H_ */
