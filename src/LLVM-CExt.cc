@@ -61,6 +61,7 @@ LLVMMoveToNextArchiveChild(LLVMArchiveChildIteratorRef iterator)
     ++iterator->iterator;
 }
 
+
 extern "C" const char*
 LLVMGetArchiveChildName (LLVMArchiveChildIteratorRef iterator)
 {
