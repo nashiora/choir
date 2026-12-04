@@ -4,11 +4,9 @@
 #include "Cinder.h"
 
 
-bool
-cinderSourceManager_Create (const CinderAllocator* allocator, CinderSourceManager** out_manager)
+CinderSourceManager*
+cinderSourceManager_Create (const CinderAllocator* allocator)
 {
-    if (out_manager == nullptr) return false;
-
     if (allocator == nullptr) {
         allocator = cinderLibCAllocator();
     }
@@ -29,8 +27,7 @@ cinderSourceManager_Create (const CinderAllocator* allocator, CinderSourceManage
         .text_arena = text_arena,
     };
 
-    *out_manager = manager;
-    return true;
+    return manager;
 }
 
 
@@ -50,30 +47,23 @@ cinderSourceManager_Destroy (CinderSourceManager* manager)
 }
 
 
-bool
-cinderSourceManager_GetSource (CinderSourceManager* manager, const char* name, const char* text, CinderSource** out_source)
+CinderSource*
+cinderSourceManager_GetSource (CinderSourceManager* manager, const char* name, const char* text)
 {
-    if (out_source == nullptr) return false;
-    *out_source = nullptr;
-
-    if (manager == nullptr || name == nullptr || text == nullptr) return false;
-
-    return true;
+    if (manager == nullptr || name == nullptr || text == nullptr) return nullptr;
+    return nullptr;
 }
 
 
-bool
-cinderSourceManager_GetSourceFromFile (CinderSourceManager* manager, const char* file_path, CinderSource** out_source)
+CinderSource*
+cinderSourceManager_GetSourceFromFile (CinderSourceManager* manager, const char* file_path)
 {
-    if (out_source == nullptr) return false;
-    *out_source = nullptr;
-
-    if (manager == nullptr || file_path == nullptr) return false;
+    if (manager == nullptr || file_path == nullptr) return nullptr;
     bool result = true;
 
     CinderString source_text;
     result = _cinderReadFileText(&source_text, file_path);
-    if (!result) return result;
+    if (!result) return nullptr;
 
     CinderSource* source = malloc(sizeof(*source));
     cinderAssert(source != nullptr);
@@ -84,7 +74,5 @@ cinderSourceManager_GetSourceFromFile (CinderSourceManager* manager, const char*
     };
 
     cinderDa_Push(&manager->sources, source);
-    *out_source = source;
-
-    return true;
+    return source;
 }

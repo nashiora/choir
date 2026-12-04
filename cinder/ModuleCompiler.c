@@ -22,20 +22,14 @@ cinderDriver_ModuleCompiler (const CinderDriverModuleCompilerArgs* args)
     CinderTranslationUnit* unit = cinderTranslationUnit_Create(allocator);
     defer cinderTranslationUnit_Destroy(unit);
 
-    CinderDiagnostics* diags = cinderTranslationUnit_GetDiagnostics(unit);
+    CinderDiagnostics* diags = unit->diags;
 
-    CinderSourceManager* source_manager;
-    if (!cinderSourceManager_Create(allocator, &source_manager)) {
-        return false;
-    }
+    CinderSourceManager* source_manager = cinderSourceManager_Create(allocator);
     defer cinderSourceManager_Destroy(source_manager);
 
     const char* file_path_cstr = "./examples/hello.cnd";
 
-    CinderSource* source;
-    if (!cinderSourceManager_GetSourceFromFile(source_manager, file_path_cstr, &source)) {
-        return false;
-    }
+    CinderSource* source = cinderSourceManager_GetSourceFromFile(source_manager, file_path_cstr);
 
     CinderToken* toks = cinderTokenizeSource(unit, source);
     for (CinderToken* tok = toks; tok != nullptr && tok->kind != CINDER_TOKEN_EOF; tok = tok->next) {

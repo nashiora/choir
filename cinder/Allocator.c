@@ -3,9 +3,6 @@
 #include "Cinder.h"
 
 
-// void* (*alloc_function) (void* userdata, void* memory, size_t old_size, size_t new_size, size_t alignment);
-
-
 static void*
 _cinderLibCAllocatorFunction (void* userdata, void* memory, size_t old_size, size_t new_size, size_t alignment)
 {
