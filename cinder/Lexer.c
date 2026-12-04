@@ -1,4 +1,3 @@
-#include <ctype.h>
 #include <limits.h>
 #include <stdcountof.h>
 #include <string.h>
@@ -6,11 +5,7 @@
 #include <choir/Support.h>
 #include <choir/Source.h>
 
-#include <cinder/Core.h>
-#include <cinder/FrontEnd.h>
-
-#include "Internal.h"
-#include "../Core/Internal.h"
+#include "Cinder.h"
 
 
 typedef struct CinderLexer {
@@ -162,24 +157,24 @@ typedef enum CinderAlnumTokenClass {
     CINDER_ALNUM_CLASS_RADIX_FLOATING,
 } CinderAlnumTokenClass;
 
-static CinderAlnumTokenClass CNDAPI_CALL  _cinderLexer_ClassifyAlnumToken (CinderLexer* lexer, const char* cur);
+static CinderAlnumTokenClass  _cinderLexer_ClassifyAlnumToken (CinderLexer* lexer, const char* cur);
 
-static void                  CNDAPI_CALL  _cinderReadToken_RomanNumeral   (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
-static void                  CNDAPI_CALL  _cinderReadToken_IdentOrKeyword (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
-static void                  CNDAPI_CALL  _cinderReadToken_Integer        (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
-static void                  CNDAPI_CALL  _cinderReadToken_RadixInteger   (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
-static void                  CNDAPI_CALL  _cinderReadToken_Floating       (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
-static void                  CNDAPI_CALL  _cinderReadToken_RadixFloating  (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
+static void                   _cinderReadToken_RomanNumeral   (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
+static void                   _cinderReadToken_IdentOrKeyword (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
+static void                   _cinderReadToken_Integer        (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
+static void                   _cinderReadToken_RadixInteger   (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
+static void                   _cinderReadToken_Floating       (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
+static void                   _cinderReadToken_RadixFloating  (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur);
 
 
-static bool CNDAPI_CALL
+static bool
 _cinderIsDigit (int32_t c)
 {
     return c >= '0' && c <= '9';
 }
 
 
-static uint64_t CNDAPI_CALL
+static uint64_t
 _cinderDigitValue (int32_t c)
 {
     if (c >= '0' && c <= '9') return c - '0';
@@ -187,7 +182,7 @@ _cinderDigitValue (int32_t c)
 }
 
 
-static bool CNDAPI_CALL
+static bool
 _cinderIsDigitInBase (int32_t c, uint64_t base)
 {
     if (c >= '0' && c <= '9') {
@@ -209,7 +204,7 @@ _cinderIsDigitInBase (int32_t c, uint64_t base)
 }
 
 
-static uint64_t CNDAPI_CALL
+static uint64_t
 _cinderDigitValueInBase (int32_t c, uint64_t base)
 {
     if (c >= '0' && c <= '9') return c - '0';
@@ -219,7 +214,7 @@ _cinderDigitValueInBase (int32_t c, uint64_t base)
 }
 
 
-static bool CNDAPI_CALL
+static bool
 _cinderIsAlphaNumeric (int32_t c)
 {
     return (c >= 'a' && c <= 'z') ||
@@ -229,14 +224,14 @@ _cinderIsAlphaNumeric (int32_t c)
 }
 
 
-static bool CNDAPI_CALL
+static bool
 _cinderIsSpace (int32_t c)
 {
     return c == ' ' || c == '\f' || c == '\n' || c == '\r' || c == '\t' || c == '\v';
 }
 
 
-static bool CNDAPI_CALL
+static bool
 _cinderIsPunctuation (int32_t c)
 {
     return c == '!' ||
@@ -271,7 +266,7 @@ _cinderIsPunctuation (int32_t c)
 }
 
 
-static CinderToken* CNDAPI_CALL
+static CinderToken*
 _cinderReadToken (CinderLexer* lexer, const char** rest, const char* cur)
 {
     CinderToken* tok = choirArena_Alloc(lexer->unit->token_arena, sizeof(*tok));
@@ -385,7 +380,7 @@ endtok:;
 }
 
 
-static CinderAlnumTokenClass CNDAPI_CALL
+static CinderAlnumTokenClass
 _cinderLexer_ClassifyAlnumToken (CinderLexer* lexer, const char* cur)
 {
     // if it's not a digit then it's a non-digit identifier character, which is simple enough.
@@ -433,7 +428,7 @@ _cinderLexer_ClassifyAlnumToken (CinderLexer* lexer, const char* cur)
 }
 
 
-CNDAPI_ATTR CinderToken* CNDAPI_CALL
+CinderToken*
 cinderTokenizeSource (CinderTranslationUnit* unit, const ChoirSource* source)
 {
     CinderToken head = { .kind = CINDER_TOKEN_INVALID };
@@ -465,7 +460,7 @@ cinderTokenizeSource (CinderTranslationUnit* unit, const ChoirSource* source)
 }
 
 
-static void CNDAPI_CALL
+static void
 _cinderReadToken_RomanNumeral (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur)
 {
     static struct roman_info {
@@ -538,7 +533,7 @@ _cinderReadToken_RomanNumeral (CinderLexer* lexer, CinderToken* tok, const char*
 }
 
 
-static void CNDAPI_CALL
+static void
 _cinderReadToken_IdentOrKeyword (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur)
 {
     while (*cur != 0 && (_cinderIsAlphaNumeric(*cur))) cur++;
@@ -547,7 +542,7 @@ _cinderReadToken_IdentOrKeyword (CinderLexer* lexer, CinderToken* tok, const cha
 }
 
 
-static void CNDAPI_CALL
+static void
 _cinderReadToken_Integer (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur)
 {
     uint64_t integer_value = 0;
@@ -562,7 +557,7 @@ _cinderReadToken_Integer (CinderLexer* lexer, CinderToken* tok, const char** res
 }
 
 
-static void CNDAPI_CALL
+static void
 _cinderReadToken_RadixInteger (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur)
 {
     uint64_t radix = 0;
@@ -607,14 +602,14 @@ _cinderReadToken_RadixInteger (CinderLexer* lexer, CinderToken* tok, const char*
 }
 
 
-static void CNDAPI_CALL
+static void
 _cinderReadToken_Floating (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur)
 {
     choirAssertM(false, "_cinderReadToken_Floating");
 }
 
 
-static void CNDAPI_CALL
+static void
 _cinderReadToken_RadixFloating (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur)
 {
     choirAssertM(false, "_cinderReadToken_RadixFloating");

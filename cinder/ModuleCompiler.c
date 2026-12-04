@@ -1,38 +1,22 @@
 #include <inttypes.h>
-#include <stdio.h>
 #include <stddefer.h>
 
 #include <choir/Core.h>
 #include <choir/Source.h>
 
-#include <cinder/API.h>
-#include <cinder/Core.h>
-#include <cinder/Driver.h>
-#include <cinder/FrontEnd.h>
-
-#include "Internal.h"
+#include "Cinder.h"
 
 
-static CinderResult
-_cinderDriver_ParseModuleCompilerArgs (CinderDriverModuleCompilerArgs* args, int argc, char** argv)
+bool
+cinderDriver_ParseModuleCompilerArgs (CinderDriverModuleCompilerArgs* args, int argc, char** argv)
 {
     args->invoked_as = SHIFT();
-    return CINDER_OK;
+    return true;
 }
 
 
-CNDAPI_ATTR CinderResult CNDAPI_CALL
-cinderDriver_ModuleCompiler (int argc, char** argv)
-{
-    CinderDriverModuleCompilerArgs args = {0};
-    CinderResult result = _cinderDriver_ParseModuleCompilerArgs(&args, argc, argv);
-    if (result != CINDER_OK) return result;
-    return _cinderDriver_ModuleCompiler(&args);
-}
-
-
-CNDAPI_ATTR CinderResult CNDAPI_CALL
-_cinderDriver_ModuleCompiler (const CinderDriverModuleCompilerArgs* args)
+bool
+cinderDriver_ModuleCompiler (const CinderDriverModuleCompilerArgs* args)
 {
     // fprintf(stderr, "Hello, " CHOIR_STR_FMT "!\n", CHOIR_STR_ARG(args->invoked_as));
 
@@ -45,7 +29,7 @@ _cinderDriver_ModuleCompiler (const CinderDriverModuleCompilerArgs* args)
 
     ChoirSourceManager* source_manager;
     if (CHOIR_OK != choirSourceManager_Create(allocator, &source_manager)) {
-        return CINDER_ERROR;
+        return false;
     }
     defer choirSourceManager_Destroy(source_manager);
 
@@ -53,21 +37,21 @@ _cinderDriver_ModuleCompiler (const CinderDriverModuleCompilerArgs* args)
 
     ChoirSource* source;
     if (CHOIR_OK != choirSourceManager_GetSourceFromFile(source_manager, file_path_cstr, &source)) {
-        return CINDER_ERROR;
+        return false;
     }
 
     CinderToken* toks = cinderTokenizeSource(unit, source);
-    for (CinderToken* tok = toks; tok != nullptr && cinderToken_GetKind(tok) != CINDER_TOKEN_EOF; tok = cinderToken_GetNext(tok)) {
-        CinderTokenKind kind = cinderToken_GetKind(tok);
+    for (CinderToken* tok = toks; tok != nullptr && tok->kind != CINDER_TOKEN_EOF; tok = tok->next) {
+        CinderTokenKind kind = tok->kind;
         const char* kind_name = cinderTokenKind_GetName(kind);
-        ChoirLocation loc = cinderToken_GetLocation(tok);
+        ChoirLocation loc = tok->location;
         ChoirString spelling = cinderToken_GetSpelling(tok);
         choirDiag_Issue(diags, CHOIR_DIAG_NOTE, loc, "%18s [" CHOIR_STR_FMT "]", kind_name, CHOIR_STR_ARG(spelling));
         if (kind == CINDER_TOKEN_CONST_INTEGER) {
-            uint64_t integer_value = cinderToken_GetConstIntegerValue(tok);
+            uint64_t integer_value = tok->const_integer;
             choirDiag_Issue(diags, CHOIR_DIAG_NOTE, loc, "%13cvalue = %" PRIu64 " (hex %X)", ' ', integer_value, integer_value);
         }
     }
 
-    return CINDER_OK;
+    return true;
 }

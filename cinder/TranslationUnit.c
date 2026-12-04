@@ -1,7 +1,7 @@
-#include "Internal.h"
+#include "Cinder.h"
 
 
-CNDAPI_ATTR CinderTranslationUnit* CNDAPI_CALL
+CinderTranslationUnit*
 cinderTranslationUnit_Create (const ChoirAllocator* allocator)
 {
     if (allocator == nullptr) {
@@ -23,7 +23,7 @@ cinderTranslationUnit_Create (const ChoirAllocator* allocator)
 }
 
 
-CNDAPI_ATTR void CNDAPI_CALL
+void
 cinderTranslationUnit_Destroy (CinderTranslationUnit* unit)
 {
     if (unit == nullptr) return;
@@ -42,7 +42,7 @@ cinderTranslationUnit_Destroy (CinderTranslationUnit* unit)
 }
 
 
-CNDAPI_ATTR ChoirDiagnostics* CNDAPI_CALL
+ChoirDiagnostics*
 cinderTranslationUnit_GetDiagnostics (CinderTranslationUnit* unit)
 {
     if (unit == nullptr) return nullptr;

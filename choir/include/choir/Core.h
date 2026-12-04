@@ -45,7 +45,7 @@ typedef enum ChoirTypeKind {
 } ChoirTypeKind;
 
 
-CHAPI_ATTR const char*       CHAPI_CALL  choirLibraryVersionString (CHAPI_VOID);
+CHAPI_ATTR const char*       CHAPI_CALL  choirVersionString        (CHAPI_VOID);
 
 CHAPI_ATTR ChoirDiagnostics* CHAPI_CALL  choirDiagnostics_Create   (const ChoirAllocator* allocator);
 CHAPI_ATTR void              CHAPI_CALL  choirDiagnostics_Destroy  (ChoirDiagnostics* diags);

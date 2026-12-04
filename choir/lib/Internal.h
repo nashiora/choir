@@ -1,10 +1,15 @@
-#ifndef CHOIR__TARGET__INTERNAL_H_
-#define CHOIR__TARGET__INTERNAL_H_
+#ifndef CHOIR__INTERNAL_H_
+#define CHOIR__INTERNAL_H_
 
 
 #include <stdcountof.h>
 
 #include <choir/API.h>
+#include <choir/COFF.h>
+#include <choir/Core.h>
+#include <choir/ELF.h>
+#include <choir/Result.h>
+#include <choir/Source.h>
 #include <choir/Support.h>
 #include <choir/Target.h>
 
@@ -45,8 +50,115 @@ static ChoirString _choirObjStrings[] = {
 };
 
 
+struct ChoirDString {
+    const ChoirAllocator* allocator;
+    char* data;
+    size_t count;
+    size_t capacity;
+};
+
+
+typedef struct ChoirArenaBlock {
+    struct ChoirArenaBlock* next;
+    void* memory;
+    size_t allocated;
+    size_t capacity;
+} ChoirArenaBlock;
+
+struct ChoirArena {
+    const ChoirAllocator* allocator;
+    ChoirArenaBlock* blocks;
+    size_t block_size;
+};
+
+
 struct ChoirTarget {
 };
+
+
+struct ChoirSource {
+    ChoirSourceManager* manager;
+    ChoirString name;
+    ChoirString text;
+};
+
+
+typedef struct ChoirSources {
+    const ChoirAllocator* allocator;
+    ChoirSource** data;
+    size_t count, capacity;
+} ChoirSources;
+
+struct ChoirSourceManager {
+    const ChoirAllocator* allocator;
+    ChoirSources sources;
+    ChoirArena* source_arena;
+    ChoirArena* text_arena;
+};
+
+
+struct ChoirDiagnostics {
+    const ChoirAllocator* allocator;
+    ChoirBool diag_use_color;
+    ChoirDiagnosticLocationFormat diag_loc_format;
+};
+
+
+typedef struct ChoirModules {
+    const ChoirAllocator* allocator;
+    ChoirModule** data;
+    size_t count, capacity;
+} ChoirModules;
+
+struct ChoirContext {
+    const ChoirAllocator* allocator;
+    ChoirArena* string_arena;
+    ChoirArena* handle_arena;
+    ChoirModules modules;
+    ChoirType* type_void;
+    ChoirType* type_int_common[4];
+};
+
+
+struct ChoirModule {
+    ChoirContext* context;
+    ChoirString name;
+};
+
+
+struct ChoirType {
+    ChoirTypeKind kind;
+    uint32_t bit_width;
+};
+
+
+ChoirResult CHAPI_CALL  _choirReadFileText(ChoirString* out_text, const char* file_path);
+
+void        CHAPI_CALL  _choirModule_Deinit (ChoirModule* module);
+
+ChoirType*  CHAPI_CALL  _choirType_Create   (ChoirContext* context, ChoirTypeKind kind);
+void        CHAPI_CALL  _choirType_Deinit   (ChoirType* type);
+
+
+static inline size_t
+_choirValidateAlignment(size_t alignment)
+{
+    size_t result = alignment - 1;
+    result |= result >> 1;
+    result |= result >> 2;
+    result |= result >> 4;
+    result |= result >> 8;
+    result |= result >> 16;
+    result |= result >> 32;
+    return result + 1;
+}
+
+
+static inline size_t
+_choirAlign(size_t size, size_t alignment)
+{
+    return size + ((alignment - (size % alignment)) % alignment);
+}
 
 
 static inline ChoirTargetArchKind
@@ -119,4 +231,4 @@ _choirTriple_ParseObjectFormat (ChoirString obj)
 }
 
 
-#endif /* CHOIR__TARGET__INTERNAL_H_ */
+#endif /* CHOIR__INTERNAL_H_ */
