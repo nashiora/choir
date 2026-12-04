@@ -42,3 +42,24 @@ cinderDiag_ExtraCharactersInRomanNumeral (CinderTranslationUnit* unit, CinderTok
 {
     choirDiag_Issue(unit->diags, CHOIR_DIAG_ERROR, tok->location, "extra characters in roman numeral (beginning with '%c', a non-digit character)", c);
 }
+
+
+CNDAPI_ATTR void CNDAPI_CALL
+cinderDiag_InvalidRadixForNumber (CinderTranslationUnit* unit, CinderToken* tok, uint64_t radix)
+{
+    choirDiag_Issue(unit->diags, CHOIR_DIAG_ERROR, tok->location, "invalid numeric base %" PRIu64 " (must be between 2 and 36 inclusive)", radix);
+}
+
+
+CNDAPI_ATTR void CNDAPI_CALL
+cinderDiag_InvalidDigitInRadix (CinderTranslationUnit* unit, CinderToken* tok, int32_t c, uint64_t radix)
+{
+    choirDiag_Issue(unit->diags, CHOIR_DIAG_ERROR, tok->location, "invalid digit '%c' in base %" PRIu64, c, radix);
+}
+
+
+CNDAPI_ATTR void CNDAPI_CALL
+cinderDiag_TrailingUnderscoreInNumber (CinderTranslationUnit* unit, CinderToken* tok)
+{
+    choirDiag_Issue(unit->diags, CHOIR_DIAG_ERROR, tok->location, "invalid trailing '_' in number");
+}

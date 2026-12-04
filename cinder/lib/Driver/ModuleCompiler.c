@@ -62,10 +62,10 @@ _cinderDriver_ModuleCompiler (const CinderDriverModuleCompilerArgs* args)
         const char* kind_name = cinderTokenKind_GetName(kind);
         ChoirLocation loc = cinderToken_GetLocation(tok);
         ChoirString spelling = cinderToken_GetSpelling(tok);
-        choirDiag_Issue(diags, CHOIR_DIAG_NOTE, loc, "%10s [" CHOIR_STR_FMT "]", kind_name, CHOIR_STR_ARG(spelling));
+        choirDiag_Issue(diags, CHOIR_DIAG_NOTE, loc, "%18s [" CHOIR_STR_FMT "]", kind_name, CHOIR_STR_ARG(spelling));
         if (kind == CINDER_TOKEN_CONST_INTEGER) {
             uint64_t integer_value = cinderToken_GetConstIntegerValue(tok);
-            choirDiag_Issue(diags, CHOIR_DIAG_NOTE, loc, "  const_integer = %" PRIu64 " (hex %X)", integer_value, integer_value);
+            choirDiag_Issue(diags, CHOIR_DIAG_NOTE, loc, "%13cvalue = %" PRIu64 " (hex %X)", ' ', integer_value, integer_value);
         }
     }
 

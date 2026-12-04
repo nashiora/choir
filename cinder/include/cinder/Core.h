@@ -52,5 +52,8 @@ CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_UnfinishedBlockComment        (CinderTr
 // CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_TooManyRomanDigitsInARow      (CinderTranslationUnit* unit, CinderToken* tok, char digit_char);
 CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_RomanNumeralDigitsOutOfOrder  (CinderTranslationUnit* unit, CinderToken* tok, int32_t prev_digit, int32_t next_digit);
 CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_ExtraCharactersInRomanNumeral (CinderTranslationUnit* unit, CinderToken* tok, int32_t c);
+CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_InvalidRadixForNumber         (CinderTranslationUnit* unit, CinderToken* tok, uint64_t radix);
+CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_InvalidDigitInRadix           (CinderTranslationUnit* unit, CinderToken* tok, int32_t c, uint64_t radix);
+CNDAPI_ATTR void CNDAPI_CALL  cinderDiag_TrailingUnderscoreInNumber    (CinderTranslationUnit* unit, CinderToken* tok);
 
 #endif /* CINDER__CORE_H_ */
