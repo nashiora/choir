@@ -12,6 +12,7 @@ project (cinder LANGUAGES C)
 set(CINDER_ENABLE_CLANGD_LSP          ON    CACHE BOOL   "Enable/Disable output of compile commands during generation")
 set(CINDER_SYMLINK_COMPILE_COMMANDS   OFF   CACHE BOOL   "Symlink the generated compile commands to the source root")
 set(CINDER_ENABLE_SANITIZERS          OFF   CACHE BOOL   "Build with as many sanitizers as able")
+set(CINDER_LLVM_ROOT                  ""    CACHE STRING "Root directory containing LLVM binaries and CMake files")
 
 
 # Clangd LSP support
@@ -27,11 +28,41 @@ if (CINDER_ENABLE_CLANGD_LSP)
 endif (CINDER_ENABLE_CLANGD_LSP)
 
 
+# == Get LLVM stuffs
+
+
+#set(LLVM_CMAKE_DIR "${CINDER_LLVM_ROOT}/lib/cmake")
+set(LLVM_BIN_DIR "${CINDER_LLVM_ROOT}/bin")
+set(LLVM_DIR "${LLVM_CMAKE_DIR}/llvm")
+
+
+# find_package(LLVM 23.1.6 REQUIRED CONFIG)
+
+execute_process(COMMAND "${LLVM_BIN_DIR}/llvm-config" "--cflags"    OUTPUT_VARIABLE CINDER_LLVM_CONFIG_CFLAGS OUTPUT_STRIP_TRAILING_WHITESPACE)
+execute_process(COMMAND "${LLVM_BIN_DIR}/llvm-config" "--libnames"  OUTPUT_VARIABLE CINDER_LLVM_CONFIG_STATIC_LIBS OUTPUT_STRIP_TRAILING_WHITESPACE)
+
+separate_arguments(CINDER_LLVM_CONFIG_CFLAGS)
+list(REMOVE_ITEM CINDER_LLVM_CONFIG_CFLAGS "" "\n")
+
+string(REPLACE ".lib" "" CINDER_LLVM_CONFIG_STATIC_LIBS "${CINDER_LLVM_CONFIG_STATIC_LIBS}")
+separate_arguments(CINDER_LLVM_CONFIG_STATIC_LIBS)
+list(REMOVE_ITEM CINDER_LLVM_CONFIG_STATIC_LIBS "" "\n")
+
+if (WIN32)
+    list(APPEND CINDER_LLVM_CONFIG_STATIC_LIBS psapi shell32 ole32 uuid advapi32 ws2_32 ntdll)
+endif ()
+
+# message("CINDER_LLVM_CONFIG_CFLAGS=${CINDER_LLVM_CONFIG_CFLAGS}")
+# message("CINDER_LLVM_CONFIG_STATIC_LIBS=${CINDER_LLVM_CONFIG_STATIC_LIBS}")
+
+
 # == Project compiler options
 
 
 add_library(options INTERFACE)
-target_compile_options(options INTERFACE -std=gnu2y -fdefer-ts)
+target_compile_options(options INTERFACE -std=gnu2y -fdefer-ts ${CINDER_LLVM_CONFIG_CFLAGS})
+target_link_options(options INTERFACE "-L${CINDER_LLVM_ROOT}/lib")
+target_link_libraries(options INTERFACE ${CINDER_LLVM_CONFIG_STATIC_LIBS})
 
 if (CINDER_ENABLE_SANITIZERS)
     if (MSVC)
@@ -61,15 +92,15 @@ endif ()
 # == Cinder subproject
 
 
-file(READ "${CMAKE_CURRENT_SOURCE_DIR}/cinder/Version.h" ver)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/src/Version.h" ver)
 if (NOT ${ver} MATCHES "CINDER_VERSION  \"([0-9]+.[0-9]+.[0-9]+)(_[0-9]+)?\"")
-    message(FATAL_ERROR "Cinder library version could not be parsed from cinder/Version.h")
+    message(FATAL_ERROR "Cinder library version could not be parsed from src/Version.h")
 endif ()
 
 set(CINDER_VERSION ${CMAKE_MATCH_1})
 
 
-file(GLOB CINDER_SOURCES cinder/*.c)
+file(GLOB CINDER_SOURCES src/*.c)
 add_executable(cinder ${CINDER_SOURCES})
 
 set_target_properties(cinder PROPERTIES
