@@ -34,22 +34,26 @@ endif()
 # Use C23 by default in case that matters anywhere, but we're going to override the standard to C2y.
 # set(CMAKE_C_STANDARD 23)
 
-# Shared compiler options
-add_compile_options(-std=gnu2y -fdefer-ts)
+
+# == Shared project compiler options
+
+
+add_library(options INTERFACE)
+target_compile_options(options INTERFACE -std=gnu2y -fdefer-ts)
 
 if (CHOIR_ENABLE_SANITIZERS)
-    add_compile_options(-fsanitize=address,undefined,integer)
-    add_link_options(-fsanitize=address,undefined,integer)
+    target_compile_options(options INTERFACE -fsanitize=address,undefined,integer)
+    target_link_options(options INTERFACE -fsanitize=address,undefined,integer)
 endif (CHOIR_ENABLE_SANITIZERS)
 
 
 if (MSVC)
     message(STATUS "MSVC version ${MSVC_VERSION}")
-    add_compile_options(/utf-8)
+    target_compile_options(options INTERFACE /utf-8)
 endif ()
 
 if (WIN32)
-    add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
+    target_compile_definitions(options INTERFACE _CRT_SECURE_NO_WARNINGS)
 endif ()
 
 
@@ -85,9 +89,8 @@ macro (add_choir_static_library module_name)
     list(APPEND CHOIR_SHARED_LIBRARY_SOURCES  ${CHOIR_MODULE_SOURCES_${module_name}})
     list(APPEND CHOIR_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS  choir/lib/${module_name})
 
-    add_library(libchoir_${module_name_lower} STATIC
-        ${CHOIR_MODULE_SOURCES_${module_name}}
-    )
+    add_library(libchoir_${module_name_lower} STATIC ${CHOIR_MODULE_SOURCES_${module_name}})
+    target_link_libraries(libchoir_${module_name_lower} PRIVATE options)
     list(APPEND CHOIR_STATIC_LIBRARIES libchoir_${module_name_lower})
 
     set_target_properties(libchoir_${module_name_lower} PROPERTIES
@@ -107,6 +110,7 @@ endforeach ()
 
 
 add_library(libchoir SHARED ${CHOIR_SHARED_LIBRARY_SOURCES})
+target_link_libraries(libchoir PRIVATE options)
 
 set_target_properties(libchoir PROPERTIES
     VERSION        ${CHOIR_LIBRARY_VERSION}
@@ -120,10 +124,8 @@ target_include_directories(libchoir PRIVATE ${CHOIR_SHARED_LIBRARY_PRIVATE_INCLU
 target_compile_definitions(libchoir PRIVATE CHOIR_DYNAMIC CHOIR_EXPORTS)
 
 
-add_executable(choir
-    choir/src/choir.c
-    ${CHOIR_SHARED_LIBRARY_SOURCES}
-)
+add_executable(choir choir/src/choir.c ${CHOIR_SHARED_LIBRARY_SOURCES})
+target_link_libraries(choir PRIVATE options)
 
 set_target_properties(choir PROPERTIES
     VERSION      ${CHOIR_DRIVER_VERSION}
@@ -167,9 +169,8 @@ macro (add_cinder_static_library module_name)
     list(APPEND CINDER_SHARED_LIBRARY_SOURCES  ${CINDER_MODULE_SOURCES_${module_name}})
     list(APPEND CINDER_SHARED_LIBRARY_PRIVATE_INCLUDE_DIRS  cinder/lib/${module_name})
 
-    add_library(libcinder_${module_name_lower} STATIC
-        ${CINDER_MODULE_SOURCES_${module_name}}
-    )
+    add_library(libcinder_${module_name_lower} STATIC ${CINDER_MODULE_SOURCES_${module_name}})
+    target_link_libraries(libcinder_${module_name_lower} PRIVATE options)
 
     set_target_properties(libcinder_${module_name_lower} PROPERTIES
         VERSION        ${CINDER_LIBRARY_VERSION}
@@ -189,6 +190,7 @@ endforeach ()
 
 
 add_library(libcinder SHARED ${CINDER_SHARED_LIBRARY_SOURCES})
+target_link_libraries(libcinder PRIVATE options)
 
 set_target_properties(libcinder PROPERTIES
     VERSION        ${CINDER_LIBRARY_VERSION}
@@ -207,10 +209,8 @@ target_link_libraries(libcinder PRIVATE libchoir)
 # message ("Configuring libCinder ${CINDER_LIBRARY_VERSION} for ${CMAKE_SYSTEM_NAME}")
 
 
-add_executable(cinder
-    cinder/src/cinder.c
-    ${CINDER_SHARED_LIBRARY_SOURCES}
-)
+add_executable(cinder cinder/src/cinder.c ${CINDER_SHARED_LIBRARY_SOURCES})
+target_link_libraries(cinder PRIVATE options)
 
 set_target_properties(cinder PROPERTIES
     VERSION      ${CINDER_DRIVER_VERSION}
