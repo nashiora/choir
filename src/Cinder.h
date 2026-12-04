@@ -9,6 +9,7 @@
 #include <stdlib.h>
 
 #include "Enums.h"
+#include "LLVM.h"
 
 
 #define CINDER_STR_FMT  "%.*s"

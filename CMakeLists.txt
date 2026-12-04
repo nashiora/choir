@@ -6,13 +6,18 @@ if (CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_CURRENT_BINARY_DIR)
 endif ()
 
 
-project (cinder LANGUAGES C)
+project (cinder LANGUAGES C CXX)
+set(CMAKE_C_STANDARD 23)
+set(CMAKE_CXX_STANDARD 23)
 
 
 set(CINDER_ENABLE_CLANGD_LSP          ON    CACHE BOOL   "Enable/Disable output of compile commands during generation")
 set(CINDER_SYMLINK_COMPILE_COMMANDS   OFF   CACHE BOOL   "Symlink the generated compile commands to the source root")
 set(CINDER_ENABLE_SANITIZERS          OFF   CACHE BOOL   "Build with as many sanitizers as able")
 set(CINDER_LLVM_ROOT                  ""    CACHE STRING "Root directory containing LLVM binaries and CMake files")
+
+
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 
 # Clangd LSP support
@@ -39,10 +44,14 @@ set(LLVM_DIR "${LLVM_CMAKE_DIR}/llvm")
 # find_package(LLVM 23.1.6 REQUIRED CONFIG)
 
 execute_process(COMMAND "${LLVM_BIN_DIR}/llvm-config" "--cflags"    OUTPUT_VARIABLE CINDER_LLVM_CONFIG_CFLAGS OUTPUT_STRIP_TRAILING_WHITESPACE)
+execute_process(COMMAND "${LLVM_BIN_DIR}/llvm-config" "--cxxflags"  OUTPUT_VARIABLE CINDER_LLVM_CONFIG_CXXFLAGS OUTPUT_STRIP_TRAILING_WHITESPACE)
 execute_process(COMMAND "${LLVM_BIN_DIR}/llvm-config" "--libnames"  OUTPUT_VARIABLE CINDER_LLVM_CONFIG_STATIC_LIBS OUTPUT_STRIP_TRAILING_WHITESPACE)
 
 separate_arguments(CINDER_LLVM_CONFIG_CFLAGS)
 list(REMOVE_ITEM CINDER_LLVM_CONFIG_CFLAGS "" "\n")
+
+separate_arguments(CINDER_LLVM_CONFIG_CXXFLAGS)
+list(REMOVE_ITEM CINDER_LLVM_CONFIG_CXXFLAGS "" "\n")
 
 string(REPLACE ".lib" "" CINDER_LLVM_CONFIG_STATIC_LIBS "${CINDER_LLVM_CONFIG_STATIC_LIBS}")
 separate_arguments(CINDER_LLVM_CONFIG_STATIC_LIBS)
@@ -53,6 +62,7 @@ if (WIN32)
 endif ()
 
 # message("CINDER_LLVM_CONFIG_CFLAGS=${CINDER_LLVM_CONFIG_CFLAGS}")
+message("CINDER_LLVM_CONFIG_CXXFLAGS=${CINDER_LLVM_CONFIG_CXXFLAGS}")
 # message("CINDER_LLVM_CONFIG_STATIC_LIBS=${CINDER_LLVM_CONFIG_STATIC_LIBS}")
 
 
@@ -60,7 +70,8 @@ endif ()
 
 
 add_library(options INTERFACE)
-target_compile_options(options INTERFACE -std=gnu2y -fdefer-ts ${CINDER_LLVM_CONFIG_CFLAGS})
+target_compile_options(options INTERFACE -fdefer-ts ${CINDER_LLVM_CONFIG_CFLAGS})
+# target_compile_options(options INTERFACE ${CINDER_LLVM_CONFIG_CXXFLAGS})
 target_link_options(options INTERFACE "-L${CINDER_LLVM_ROOT}/lib")
 target_link_libraries(options INTERFACE ${CINDER_LLVM_CONFIG_STATIC_LIBS})
 
@@ -100,8 +111,14 @@ endif ()
 set(CINDER_VERSION ${CMAKE_MATCH_1})
 
 
-file(GLOB CINDER_SOURCES src/*.c)
+file(GLOB CINDER_SOURCES src/*.c src/*.cc)
 add_executable(cinder ${CINDER_SOURCES})
+
+set_source_files_properties(
+    src/LLVMBinary.cc
+    PROPERTIES
+    COMPILE_OPTIONS ${CINDER_LLVM_CONFIG_CXXFLAGS}
+)
 
 set_target_properties(cinder PROPERTIES
     VERSION      ${CINDER_VERSION}
