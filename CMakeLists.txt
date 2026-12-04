@@ -26,11 +26,6 @@ if (CINDER_ENABLE_CLANGD_LSP)
     endif (CINDER_SYMLINK_COMPILE_COMMANDS)
 endif (CINDER_ENABLE_CLANGD_LSP)
 
-
-if (EXPERIMENTAL_CLANG_DIAGNOSTICS)
-    add_compile_options(-fdiagnostics-format=fancy)
-endif()
-
 # Use C23 by default in case that matters anywhere, but we're going to override the standard to C2y.
 # set(CMAKE_C_STANDARD 23)
 
@@ -45,6 +40,10 @@ if (CINDER_ENABLE_SANITIZERS)
     target_compile_options(options INTERFACE -fsanitize=address,undefined,integer)
     target_link_options(options INTERFACE -fsanitize=address,undefined,integer)
 endif (CINDER_ENABLE_SANITIZERS)
+
+if (EXPERIMENTAL_CLANG_DIAGNOSTICS)
+    target_compile_options(options INTERFACE -fdiagnostics-format=fancy)
+endif()
 
 
 if (MSVC)
