@@ -26,19 +26,21 @@ if (CINDER_ENABLE_CLANGD_LSP)
     endif (CINDER_SYMLINK_COMPILE_COMMANDS)
 endif (CINDER_ENABLE_CLANGD_LSP)
 
-# Use C23 by default in case that matters anywhere, but we're going to override the standard to C2y.
-# set(CMAKE_C_STANDARD 23)
 
-
-# == Shared project compiler options
+# == Project compiler options
 
 
 add_library(options INTERFACE)
 target_compile_options(options INTERFACE -std=gnu2y -fdefer-ts)
 
 if (CINDER_ENABLE_SANITIZERS)
-    target_compile_options(options INTERFACE -fsanitize=address,undefined,integer)
-    target_link_options(options INTERFACE -fsanitize=address,undefined,integer)
+    if (MSVC)
+        target_compile_options(options INTERFACE /fsanitize=address)
+        target_link_options(options INTERFACE /fsanitize=address)
+    else ()
+        target_compile_options(options INTERFACE -fsanitize=address,undefined,integer)
+        target_link_options(options INTERFACE -fsanitize=address,undefined,integer)
+    endif ()
 endif (CINDER_ENABLE_SANITIZERS)
 
 if (EXPERIMENTAL_CLANG_DIAGNOSTICS)
@@ -68,8 +70,6 @@ set(CINDER_VERSION ${CMAKE_MATCH_1})
 
 
 file(GLOB CINDER_SOURCES cinder/*.c)
-
-
 add_executable(cinder ${CINDER_SOURCES})
 
 set_target_properties(cinder PROPERTIES
@@ -78,9 +78,3 @@ set_target_properties(cinder PROPERTIES
 )
 
 target_link_libraries(cinder PRIVATE options)
-
-
-# == Done : )
-
-
-message(STATUS "Output to: \"${CMAKE_BINARY_DIR}\"")
