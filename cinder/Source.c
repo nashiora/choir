@@ -3,11 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <choir/API.h>
-#include <choir/Source.h>
-#include <choir/Support.h>
-
-#include "Internal.h"
+#include "Cinder.h"
 
 
 #if defined(_WIN32)
@@ -15,14 +11,14 @@
 #endif
 
 
-ChoirResult CHAPI_CALL
-_choirReadFileText(ChoirString* out_text, const char* file_path)
+bool
+_cinderReadFileText(CinderString* out_text, const char* file_path)
 {
-    if (out_text == nullptr) return CHOIR_NULL_OUT_PARAMETER;
+    if (out_text == nullptr) return false;
 
-    ChoirResult result = CHOIR_ERROR;
+    bool result = false;
 
-    ChoirString text = {0};
+    CinderString text = {0};
     char* buffer = nullptr;
 
     errno = 0;
@@ -43,24 +39,24 @@ _choirReadFileText(ChoirString* out_text, const char* file_path)
     size_t buffer_size = file_size + 1;
 
     buffer = malloc(buffer_size);
-    choirAssert(buffer != nullptr);
+    cinderAssert(buffer != nullptr);
 
     errno = 0;
     size_t nread = fread(buffer, 1, file_size, f);
     if (ferror(f)) goto fail;
 
-    choirAssert(nread < buffer_size);
+    cinderAssert(nread < buffer_size);
     memset(buffer + nread, 0, buffer_size - nread);
 
 success:;
-    text = (ChoirString) {
+    text = (CinderString) {
         .data = buffer,
         .count = file_size,
     };
     *out_text = text;
 
     errno = 0;
-    result = CHOIR_OK;
+    result = true;
 
 fail:;
     if (f != nullptr) fclose(f);
@@ -69,40 +65,40 @@ fail:;
 }
 
 
-CHAPI_ATTR ChoirString CHAPI_CALL
-choirSource_GetName (const ChoirSource* source)
+CinderString
+cinderSource_GetName (const CinderSource* source)
 {
-    if (source == nullptr) return (ChoirString) {0};
+    if (source == nullptr) return (CinderString) {0};
     return source->name;
 }
 
 
-CHAPI_ATTR ChoirString CHAPI_CALL
-choirSource_GetText (const ChoirSource* source)
+CinderString
+cinderSource_GetText (const CinderSource* source)
 {
-    if (source == nullptr) return (ChoirString) {0};
+    if (source == nullptr) return (CinderString) {0};
     return source->text;
 }
 
 
 /*
-CHAPI_ATTR ChoirSource* CHAPI_CALL
-choirSource_Create (const char* name, const char* text)
+CinderSource*
+cinderSource_Create (const char* name, const char* text)
 {
-    ChoirSource* result = malloc(sizeof(*result));
-    choirAssert(result != nullptr);
-    *result = (ChoirSource) {
-        .name = choirString(name),
-        .text = choirString(text),
+    CinderSource* result = malloc(sizeof(*result));
+    cinderAssert(result != nullptr);
+    *result = (CinderSource) {
+        .name = cinderString(name),
+        .text = cinderString(text),
     };
     return result;
 }
 
 
-CHAPI_ATTR ChoirSource* CHAPI_CALL
-choirSource_CreateFromFile (const char* file_path)
+CinderSource*
+cinderSource_CreateFromFile (const char* file_path)
 {
-    ChoirSource* result = nullptr;
+    CinderSource* result = nullptr;
     char* buffer = nullptr;
 
     errno = 0;
@@ -123,26 +119,26 @@ choirSource_CreateFromFile (const char* file_path)
     size_t buffer_size = file_size + 1;
 
     buffer = malloc(buffer_size);
-    choirAssert(buffer != nullptr);
+    cinderAssert(buffer != nullptr);
 
     errno = 0;
     size_t nread = fread(buffer, 1, file_size, f);
     if (ferror(f)) goto fail;
 
-    choirAssert(nread < buffer_size);
+    cinderAssert(nread < buffer_size);
     memset(buffer + nread, 0, buffer_size - nread);
 
-    ChoirString text = {
+    CinderString text = {
         .data = buffer,
         .count = file_size,
     };
 
 success:;
     result = malloc(sizeof(*result));
-    choirAssert(result != nullptr);
+    cinderAssert(result != nullptr);
 
-    *result = (ChoirSource) {
-        .name = choirString(file_path),
+    *result = (CinderSource) {
+        .name = cinderString(file_path),
         .text = text,
     };
 
@@ -155,8 +151,8 @@ fail:;
 }
 
 
-CHAPI_ATTR void CHAPI_CALL
-choirSource_Destroy (ChoirSource* source)
+void
+cinderSource_Destroy (CinderSource* source)
 {
     if (source == nullptr || source->manager != nullptr) return;
     free(source);

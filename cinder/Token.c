@@ -12,45 +12,45 @@ cinderTokenKind_GetName (CinderTokenKind kind)
 }
 
 
-ChoirString
+CinderString
 cinderToken_GetSpelling (const CinderToken* tok)
 {
-    if (tok == nullptr) return CHOIR_STR_EMPTY;
-    return choirLocation_GetSpelling(tok->location);
+    if (tok == nullptr) return CINDER_STR_EMPTY;
+    return cinderLocation_GetSpelling(tok->location);
 }
 
 
-ChoirBool
+bool
 cinderToken_SpellingEquals (const CinderToken* tok, const char* spelling)
 {
-    if (tok == nullptr) return CHOIR_FALSE;
-    ChoirString tok_spelling = choirLocation_GetSpelling(tok->location);
-    return choirString_EqualsCString(tok_spelling, spelling);
+    if (tok == nullptr) return false;
+    CinderString tok_spelling = cinderLocation_GetSpelling(tok->location);
+    return cinderString_EqualsCString(tok_spelling, spelling);
 }
 
 
-ChoirBool
+bool
 cinderToken_IsIdentifierSpelling (const CinderToken* tok, const char* spelling)
 {
-    if (tok == nullptr || tok->kind != CINDER_TOKEN_IDENT) return CHOIR_FALSE;
-    ChoirString tok_spelling = choirLocation_GetSpelling(tok->location);
-    return choirString_EqualsCString(tok_spelling, spelling);
+    if (tok == nullptr || tok->kind != CINDER_TOKEN_IDENT) return false;
+    CinderString tok_spelling = cinderLocation_GetSpelling(tok->location);
+    return cinderString_EqualsCString(tok_spelling, spelling);
 }
 
 
-ChoirBool
+bool
 cinderToken_IsPunctuatorSpelling (const CinderToken* tok, const char* spelling)
 {
-    if (tok == nullptr || tok->kind != CINDER_TOKEN_PUNCT) return CHOIR_FALSE;
-    ChoirString tok_spelling = choirLocation_GetSpelling(tok->location);
-    return choirString_EqualsCString(tok_spelling, spelling);
+    if (tok == nullptr || tok->kind != CINDER_TOKEN_PUNCT) return false;
+    CinderString tok_spelling = cinderLocation_GetSpelling(tok->location);
+    return cinderString_EqualsCString(tok_spelling, spelling);
 }
 
 
-ChoirBool
+bool
 cinderToken_IsKeywordSpelling (const CinderToken* tok, const char* spelling)
 {
-    if (tok == nullptr || tok->kind != CINDER_TOKEN_KEYWORD) return CHOIR_FALSE;
-    ChoirString tok_spelling = choirLocation_GetSpelling(tok->location);
-    return choirString_EqualsCString(tok_spelling, spelling);
+    if (tok == nullptr || tok->kind != CINDER_TOKEN_KEYWORD) return false;
+    CinderString tok_spelling = cinderLocation_GetSpelling(tok->location);
+    return cinderString_EqualsCString(tok_spelling, spelling);
 }

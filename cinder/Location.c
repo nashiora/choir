@@ -1,22 +1,22 @@
 #include <string.h>
 
-#include "Internal.h"
+#include "Cinder.h"
 
 
-CHAPI_ATTR ChoirString CHAPI_CALL
-choirLocation_GetSpelling(ChoirLocation location)
+CinderString
+cinderLocation_GetSpelling(CinderLocation location)
 {
-    const ChoirSource* source = location.source;
-    return choirString_Slice(source->text, location.offset, location.length);
+    const CinderSource* source = location.source;
+    return cinderString_Slice(source->text, location.offset, location.length);
 }
 
 
-CHAPI_ATTR ChoirLocationInfo CHAPI_CALL
-choirLocation_SeekInfo (ChoirLocation location)
+CinderLocationInfo
+cinderLocation_SeekInfo (CinderLocation location)
 {
-    const ChoirSource* source = location.source;
+    const CinderSource* source = location.source;
 
-    ChoirLocationInfo result = {
+    CinderLocationInfo result = {
         .source = source,
         .line = 1,
         .column = 1,
@@ -25,7 +25,7 @@ choirLocation_SeekInfo (ChoirLocation location)
     };
     if (source == nullptr) return result;
 
-    ChoirString text = source->text;
+    CinderString text = source->text;
 
     const char* begin = text.data;
     const char* end = text.data + text.count;
@@ -43,7 +43,7 @@ choirLocation_SeekInfo (ChoirLocation location)
     const char* line_end = memchr(line_begin, '\n', end - line_begin);
     if (line_end == nullptr) line_end = end;
 
-    result.line_text = (ChoirString) {
+    result.line_text = (CinderString) {
         .data = line_begin,
         .count = line_end - line_begin - 1,
     };

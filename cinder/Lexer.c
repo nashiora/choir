@@ -2,150 +2,147 @@
 #include <stdcountof.h>
 #include <string.h>
 
-#include <choir/Support.h>
-#include <choir/Source.h>
-
 #include "Cinder.h"
 
 
 typedef struct CinderLexer {
     CinderTranslationUnit* unit;
-    const ChoirSource* source;
+    const CinderSource* source;
     const char* source_begin;
 } CinderLexer;
 
 
-static ChoirString _cinderKeywords[] = {
-    CHOIR_STR_CONST("__ffi_char"),
-    CHOIR_STR_CONST("__ffi_int"),
-    CHOIR_STR_CONST("__ffi_isize"),
-    CHOIR_STR_CONST("__ffi_long"),
-    CHOIR_STR_CONST("__ffi_longlong"),
-    CHOIR_STR_CONST("__ffi_ptrdiff"),
-    CHOIR_STR_CONST("__ffi_schar"),
-    CHOIR_STR_CONST("__ffi_short"),
-    CHOIR_STR_CONST("__ffi_size"),
-    CHOIR_STR_CONST("__ffi_swchar"),
-    CHOIR_STR_CONST("__ffi_uchar"),
-    CHOIR_STR_CONST("__ffi_uint"),
-    CHOIR_STR_CONST("__ffi_ulong"),
-    CHOIR_STR_CONST("__ffi_ulonglong"),
-    CHOIR_STR_CONST("__ffi_ushort"),
-    CHOIR_STR_CONST("__ffi_uwchar"),
-    CHOIR_STR_CONST("__ffi_wchar"),
-    CHOIR_STR_CONST("alignas"),
-    CHOIR_STR_CONST("alignof"),
-    CHOIR_STR_CONST("asm"),
-    CHOIR_STR_CONST("assert"),
-    CHOIR_STR_CONST("bool"),
-    CHOIR_STR_CONST("break"),
-    CHOIR_STR_CONST("case"),
-    CHOIR_STR_CONST("cast"),
-    CHOIR_STR_CONST("catch"),
-    CHOIR_STR_CONST("char"),
-    CHOIR_STR_CONST("const"),
-    // CHOIR_STR_CONST("constexpr"),
-    CHOIR_STR_CONST("continue"),
-    CHOIR_STR_CONST("countof"),
-    CHOIR_STR_CONST("default"),
-    CHOIR_STR_CONST("defer"),
-    CHOIR_STR_CONST("delete"),
-    CHOIR_STR_CONST("discard"),
-    CHOIR_STR_CONST("do"),
-    CHOIR_STR_CONST("double"),
-    CHOIR_STR_CONST("else"),
-    CHOIR_STR_CONST("ensures"),
-    CHOIR_STR_CONST("enum"),
-    CHOIR_STR_CONST("extern"),
-    CHOIR_STR_CONST("export"),
-    CHOIR_STR_CONST("fallthrough"),
-    CHOIR_STR_CONST("false"),
-    CHOIR_STR_CONST("fault"),
-    CHOIR_STR_CONST("float"),
-    CHOIR_STR_CONST("for"),
-    CHOIR_STR_CONST("foreign"),
-    CHOIR_STR_CONST("function"),
-    CHOIR_STR_CONST("goto"),
-    CHOIR_STR_CONST("if"),
-    CHOIR_STR_CONST("import"),
-    CHOIR_STR_CONST("inline"),
-    CHOIR_STR_CONST("int"),
-    // CHOIR_STR_CONST("isz"),
-    CHOIR_STR_CONST("long"),
-    CHOIR_STR_CONST("module"),
-    CHOIR_STR_CONST("nameof"),
-    CHOIR_STR_CONST("new"),
-    // CHOIR_STR_CONST("nil"),
-    CHOIR_STR_CONST("null"),
-    // CHOIR_STR_CONST("nullptr"),
-    CHOIR_STR_CONST("offsetof"),
-    CHOIR_STR_CONST("operator"),
-    CHOIR_STR_CONST("rankof"),
-    CHOIR_STR_CONST("register"),
-    CHOIR_STR_CONST("return"),
-    CHOIR_STR_CONST("requires"),
-    CHOIR_STR_CONST("short"),
-    // CHOIR_STR_CONST("signed"),
-    CHOIR_STR_CONST("sizeof"),
-    CHOIR_STR_CONST("static"),
-    CHOIR_STR_CONST("static_assert"),
-    CHOIR_STR_CONST("struct"),
-    CHOIR_STR_CONST("switch"),
-    CHOIR_STR_CONST("sz"),
-    CHOIR_STR_CONST("template"),
-    CHOIR_STR_CONST("test"),
-    CHOIR_STR_CONST("thread_local"),
-    CHOIR_STR_CONST("throw"),
-    CHOIR_STR_CONST("throws"),
-    CHOIR_STR_CONST("true"),
-    CHOIR_STR_CONST("try"),
-    CHOIR_STR_CONST("typedef"),
-    CHOIR_STR_CONST("typeof"),
-    CHOIR_STR_CONST("typeof_unqual"),
-    CHOIR_STR_CONST("uchar"),
-    CHOIR_STR_CONST("uint"),
-    CHOIR_STR_CONST("ulong"),
-    CHOIR_STR_CONST("uncreachable"),
-    CHOIR_STR_CONST("ushort"),
-    CHOIR_STR_CONST("usz"),
-    CHOIR_STR_CONST("union"),
-    // CHOIR_STR_CONST("unsigned"),
-    CHOIR_STR_CONST("varargs"),
-    CHOIR_STR_CONST("variant"),
-    CHOIR_STR_CONST("void"),
-    CHOIR_STR_CONST("volatile"),
-    CHOIR_STR_CONST("while"),
-    CHOIR_STR_CONST("xyzzy"),
-    CHOIR_STR_CONST("yield"),
+static CinderString _cinderKeywords[] = {
+    CINDER_STR_CONST("__ffi_char"),
+    CINDER_STR_CONST("__ffi_int"),
+    CINDER_STR_CONST("__ffi_isize"),
+    CINDER_STR_CONST("__ffi_long"),
+    CINDER_STR_CONST("__ffi_longlong"),
+    CINDER_STR_CONST("__ffi_ptrdiff"),
+    CINDER_STR_CONST("__ffi_schar"),
+    CINDER_STR_CONST("__ffi_short"),
+    CINDER_STR_CONST("__ffi_size"),
+    CINDER_STR_CONST("__ffi_swchar"),
+    CINDER_STR_CONST("__ffi_uchar"),
+    CINDER_STR_CONST("__ffi_uint"),
+    CINDER_STR_CONST("__ffi_ulong"),
+    CINDER_STR_CONST("__ffi_ulonglong"),
+    CINDER_STR_CONST("__ffi_ushort"),
+    CINDER_STR_CONST("__ffi_uwchar"),
+    CINDER_STR_CONST("__ffi_wchar"),
+    CINDER_STR_CONST("alignas"),
+    CINDER_STR_CONST("alignof"),
+    CINDER_STR_CONST("asm"),
+    CINDER_STR_CONST("assert"),
+    CINDER_STR_CONST("bool"),
+    CINDER_STR_CONST("break"),
+    CINDER_STR_CONST("case"),
+    CINDER_STR_CONST("cast"),
+    CINDER_STR_CONST("catch"),
+    CINDER_STR_CONST("char"),
+    CINDER_STR_CONST("const"),
+    // CINDER_STR_CONST("constexpr"),
+    CINDER_STR_CONST("continue"),
+    CINDER_STR_CONST("countof"),
+    CINDER_STR_CONST("default"),
+    CINDER_STR_CONST("defer"),
+    CINDER_STR_CONST("delete"),
+    CINDER_STR_CONST("discard"),
+    CINDER_STR_CONST("do"),
+    CINDER_STR_CONST("double"),
+    CINDER_STR_CONST("else"),
+    CINDER_STR_CONST("ensures"),
+    CINDER_STR_CONST("enum"),
+    CINDER_STR_CONST("extern"),
+    CINDER_STR_CONST("export"),
+    CINDER_STR_CONST("fallthrough"),
+    CINDER_STR_CONST("false"),
+    CINDER_STR_CONST("fault"),
+    CINDER_STR_CONST("float"),
+    CINDER_STR_CONST("for"),
+    CINDER_STR_CONST("foreign"),
+    CINDER_STR_CONST("function"),
+    CINDER_STR_CONST("goto"),
+    CINDER_STR_CONST("if"),
+    CINDER_STR_CONST("import"),
+    CINDER_STR_CONST("inline"),
+    CINDER_STR_CONST("int"),
+    // CINDER_STR_CONST("isz"),
+    CINDER_STR_CONST("long"),
+    CINDER_STR_CONST("module"),
+    CINDER_STR_CONST("nameof"),
+    CINDER_STR_CONST("new"),
+    // CINDER_STR_CONST("nil"),
+    CINDER_STR_CONST("null"),
+    // CINDER_STR_CONST("nullptr"),
+    CINDER_STR_CONST("offsetof"),
+    CINDER_STR_CONST("operator"),
+    CINDER_STR_CONST("rankof"),
+    CINDER_STR_CONST("register"),
+    CINDER_STR_CONST("return"),
+    CINDER_STR_CONST("requires"),
+    CINDER_STR_CONST("short"),
+    // CINDER_STR_CONST("signed"),
+    CINDER_STR_CONST("sizeof"),
+    CINDER_STR_CONST("static"),
+    CINDER_STR_CONST("static_assert"),
+    CINDER_STR_CONST("struct"),
+    CINDER_STR_CONST("switch"),
+    CINDER_STR_CONST("sz"),
+    CINDER_STR_CONST("template"),
+    CINDER_STR_CONST("test"),
+    CINDER_STR_CONST("thread_local"),
+    CINDER_STR_CONST("throw"),
+    CINDER_STR_CONST("throws"),
+    CINDER_STR_CONST("true"),
+    CINDER_STR_CONST("try"),
+    CINDER_STR_CONST("typedef"),
+    CINDER_STR_CONST("typeof"),
+    CINDER_STR_CONST("typeof_unqual"),
+    CINDER_STR_CONST("uchar"),
+    CINDER_STR_CONST("uint"),
+    CINDER_STR_CONST("ulong"),
+    CINDER_STR_CONST("uncreachable"),
+    CINDER_STR_CONST("ushort"),
+    CINDER_STR_CONST("usz"),
+    CINDER_STR_CONST("union"),
+    // CINDER_STR_CONST("unsigned"),
+    CINDER_STR_CONST("varargs"),
+    CINDER_STR_CONST("variant"),
+    CINDER_STR_CONST("void"),
+    CINDER_STR_CONST("volatile"),
+    CINDER_STR_CONST("while"),
+    CINDER_STR_CONST("xyzzy"),
+    CINDER_STR_CONST("yield"),
 };
 
-static ChoirString _cinderPunctuators[] = {
-    CHOIR_STR_CONST("<<="),
-    CHOIR_STR_CONST("<=>"),
-    CHOIR_STR_CONST(">>="),
+static CinderString _cinderPunctuators[] = {
+    CINDER_STR_CONST("<<="),
+    CINDER_STR_CONST("<=>"),
+    CINDER_STR_CONST(">>="),
 
-    CHOIR_STR_CONST("--"),
-    CHOIR_STR_CONST("-="),
-    CHOIR_STR_CONST("::"),
-    CHOIR_STR_CONST("!="),
-    CHOIR_STR_CONST("*="),
-    CHOIR_STR_CONST("/="),
-    CHOIR_STR_CONST("&&"),
-    CHOIR_STR_CONST("&="),
-    CHOIR_STR_CONST("%="),
-    // CHOIR_STR_CONST("^="),
-    // CHOIR_STR_CONST("^^"),
-    CHOIR_STR_CONST("++"),
-    CHOIR_STR_CONST("+="),
-    CHOIR_STR_CONST("<<"),
-    CHOIR_STR_CONST("<="),
-    CHOIR_STR_CONST("=="),
-    CHOIR_STR_CONST(">="),
-    CHOIR_STR_CONST(">>"),
-    CHOIR_STR_CONST("|="),
-    CHOIR_STR_CONST("||"),
-    CHOIR_STR_CONST("~~"),
-    CHOIR_STR_CONST("~="),
+    CINDER_STR_CONST("--"),
+    CINDER_STR_CONST("-="),
+    CINDER_STR_CONST("::"),
+    CINDER_STR_CONST("!="),
+    CINDER_STR_CONST("*="),
+    CINDER_STR_CONST("/="),
+    CINDER_STR_CONST("&&"),
+    CINDER_STR_CONST("&="),
+    CINDER_STR_CONST("%="),
+    // CINDER_STR_CONST("^="),
+    // CINDER_STR_CONST("^^"),
+    CINDER_STR_CONST("++"),
+    CINDER_STR_CONST("+="),
+    CINDER_STR_CONST("<<"),
+    CINDER_STR_CONST("<="),
+    CINDER_STR_CONST("=="),
+    CINDER_STR_CONST(">="),
+    CINDER_STR_CONST(">>"),
+    CINDER_STR_CONST("|="),
+    CINDER_STR_CONST("||"),
+    CINDER_STR_CONST("~~"),
+    CINDER_STR_CONST("~="),
 };
 
 
@@ -269,7 +266,7 @@ _cinderIsPunctuation (int32_t c)
 static CinderToken*
 _cinderReadToken (CinderLexer* lexer, const char** rest, const char* cur)
 {
-    CinderToken* tok = choirArena_Alloc(lexer->unit->token_arena, sizeof(*tok));
+    CinderToken* tok = cinderArena_Alloc(lexer->unit->token_arena, sizeof(*tok));
     *tok = (CinderToken) {
         .kind = CINDER_TOKEN_INVALID,
         .location.source = lexer->source,
@@ -336,14 +333,14 @@ readtok:;
             case CINDER_ALNUM_CLASS_RADIX_INTEGER:    _cinderReadToken_RadixInteger  (lexer, tok, &cur, cur); break;
             case CINDER_ALNUM_CLASS_FLOATING:         _cinderReadToken_Floating      (lexer, tok, &cur, cur); break;
             case CINDER_ALNUM_CLASS_RADIX_FLOATING:   _cinderReadToken_RadixFloating (lexer, tok, &cur, cur); break;
-            default: choirAssertF(false, "unexpected alnum token class %d in Cinder lexer", (int) tok_class); break;
+            default: cinderAssertF(false, "unexpected alnum token class %d in Cinder lexer", (int) tok_class); break;
         }
-        choirAssert(cur > cur_check);
+        cinderAssert(cur > cur_check);
         goto endtok;
     }
 
     for (size_t i = 0; i < countof(_cinderPunctuators); i++) {
-        ChoirString punct = _cinderPunctuators[i];
+        CinderString punct = _cinderPunctuators[i];
         if (0 == strncmp(punct.data, cur, punct.count)) {
             tok->kind = CINDER_TOKEN_PUNCT;
             cur += punct.count;
@@ -360,15 +357,15 @@ readtok:;
     cinderDiag_UnexpectedCharacterInSource(lexer->unit, tok, *cur);
 
 endtok:;
-    choirAssert(tok->kind != CINDER_TOKEN_INVALID);
+    cinderAssert(tok->kind != CINDER_TOKEN_INVALID);
     tok->location.length = cur - begin;
-    choirAssert(tok->location.length > 0);
+    cinderAssert(tok->location.length > 0);
 
     if (tok->kind == CINDER_TOKEN_IDENT) {
-        ChoirString spelling = cinderToken_GetSpelling(tok);
+        CinderString spelling = cinderToken_GetSpelling(tok);
         for (size_t i = 0; i < countof(_cinderKeywords); i++) {
-            ChoirString kw = _cinderKeywords[i];
-            if (choirString_Equals(spelling, kw)) {
+            CinderString kw = _cinderKeywords[i];
+            if (cinderString_Equals(spelling, kw)) {
                 tok->kind = CINDER_TOKEN_KEYWORD;
                 break;
             }
@@ -429,30 +426,30 @@ _cinderLexer_ClassifyAlnumToken (CinderLexer* lexer, const char* cur)
 
 
 CinderToken*
-cinderTokenizeSource (CinderTranslationUnit* unit, const ChoirSource* source)
+cinderTokenizeSource (CinderTranslationUnit* unit, const CinderSource* source)
 {
     CinderToken head = { .kind = CINDER_TOKEN_INVALID };
     CinderToken* cur = &head;
 
-    ChoirString source_text = choirSource_GetText(source);
+    CinderString source_text = source->text;
     CinderLexer lexer = {
         .unit = unit,
         .source = source,
         .source_begin = source_text.data,
     };
 
-    // it's hard to assert "safely", but we know the internals of Choir guarantee (at least) one NUL terminator in source text buffers.
+    // it's hard to assert "safely", but we know the internals of Cinder guarantee (at least) one NUL terminator in source text buffers.
     // basically, we promise this is not a buffer overrun and the assert is to document that that assumption holds.
     const char* source_cur = source_text.data;
-    choirAssert(source_cur[source_text.count] == 0);
+    cinderAssert(source_cur[source_text.count] == 0);
 
     // once the token read returns an EOF, this will exit for us.
     while (cur->kind != CINDER_TOKEN_EOF) {
         const char* token_begin = source_cur;
         CinderToken* tok = _cinderReadToken(&lexer, &source_cur, source_cur);
-        choirAssert(tok != nullptr);
-        choirAssert(tok->kind != CINDER_TOKEN_INVALID);
-        if (tok->kind != CINDER_TOKEN_EOF) choirAssert(token_begin < source_cur);
+        cinderAssert(tok != nullptr);
+        cinderAssert(tok->kind != CINDER_TOKEN_INVALID);
+        if (tok->kind != CINDER_TOKEN_EOF) cinderAssert(token_begin < source_cur);
         cur = cur->next = tok;
     }
 
@@ -562,7 +559,7 @@ _cinderReadToken_RadixInteger (CinderLexer* lexer, CinderToken* tok, const char*
 {
     uint64_t radix = 0;
     while (*cur != '#') {
-        choirAssertM(_cinderIsDigit(*cur), "we should have properly classified this as a radix integer but we got a nondigit in the radix");
+        cinderAssertM(_cinderIsDigit(*cur), "we should have properly classified this as a radix integer but we got a nondigit in the radix");
         uint64_t digit_value = (uint64_t) (*cur++ - '0');
         radix = 10 * radix + digit_value;
     }
@@ -575,7 +572,7 @@ _cinderReadToken_RadixInteger (CinderLexer* lexer, CinderToken* tok, const char*
         cinderDiag_InvalidRadixForNumber(lexer->unit, tok, radix);
     }
 
-    choirAssert(*cur == '#');
+    cinderAssert(*cur == '#');
     cur++; // the '#'
 
     uint64_t integer_value = 0;
@@ -605,12 +602,12 @@ _cinderReadToken_RadixInteger (CinderLexer* lexer, CinderToken* tok, const char*
 static void
 _cinderReadToken_Floating (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur)
 {
-    choirAssertM(false, "_cinderReadToken_Floating");
+    cinderAssertM(false, "_cinderReadToken_Floating");
 }
 
 
 static void
 _cinderReadToken_RadixFloating (CinderLexer* lexer, CinderToken* tok, const char** rest, const char* cur)
 {
-    choirAssertM(false, "_cinderReadToken_RadixFloating");
+    cinderAssertM(false, "_cinderReadToken_RadixFloating");
 }

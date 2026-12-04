@@ -6,25 +6,25 @@ if (CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_CURRENT_BINARY_DIR)
 endif ()
 
 
-project (choir LANGUAGES C)
+project (cinder LANGUAGES C)
 
 
-set(CHOIR_ENABLE_CLANGD_LSP          ON    CACHE BOOL   "Enable/Disable output of compile commands during generation")
-set(CHOIR_SYMLINK_COMPILE_COMMANDS   OFF   CACHE BOOL   "Symlink the generated compile commands to the source root")
-set(CHOIR_ENABLE_SANITIZERS          OFF   CACHE BOOL   "Build with as many sanitizers as able")
+set(CINDER_ENABLE_CLANGD_LSP          ON    CACHE BOOL   "Enable/Disable output of compile commands during generation")
+set(CINDER_SYMLINK_COMPILE_COMMANDS   OFF   CACHE BOOL   "Symlink the generated compile commands to the source root")
+set(CINDER_ENABLE_SANITIZERS          OFF   CACHE BOOL   "Build with as many sanitizers as able")
 
 
 # Clangd LSP support
-if (CHOIR_ENABLE_CLANGD_LSP)
+if (CINDER_ENABLE_CLANGD_LSP)
     set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-    if (CHOIR_SYMLINK_COMPILE_COMMANDS)
+    if (CINDER_SYMLINK_COMPILE_COMMANDS)
         execute_process(
                 COMMAND ${CMAKE_COMMAND} -E create_symlink
                 ${CMAKE_BINARY_DIR}/compile_commands.json
                 ${CMAKE_SOURCE_DIR}/compile_commands.json
         )
-    endif (CHOIR_SYMLINK_COMPILE_COMMANDS)
-endif (CHOIR_ENABLE_CLANGD_LSP)
+    endif (CINDER_SYMLINK_COMPILE_COMMANDS)
+endif (CINDER_ENABLE_CLANGD_LSP)
 
 
 if (EXPERIMENTAL_CLANG_DIAGNOSTICS)
@@ -41,10 +41,10 @@ endif()
 add_library(options INTERFACE)
 target_compile_options(options INTERFACE -std=gnu2y -fdefer-ts)
 
-if (CHOIR_ENABLE_SANITIZERS)
+if (CINDER_ENABLE_SANITIZERS)
     target_compile_options(options INTERFACE -fsanitize=address,undefined,integer)
     target_link_options(options INTERFACE -fsanitize=address,undefined,integer)
-endif (CHOIR_ENABLE_SANITIZERS)
+endif (CINDER_ENABLE_SANITIZERS)
 
 
 if (MSVC)
@@ -55,31 +55,6 @@ endif ()
 if (WIN32)
     target_compile_definitions(options INTERFACE _CRT_SECURE_NO_WARNINGS)
 endif ()
-
-
-# == Choir subproject
-
-
-# file(READ "${CMAKE_CURRENT_SOURCE_DIR}/choir/lib/Version.h" ver)
-# if (NOT ${ver} MATCHES "CHOIR_VERSION  \"([0-9]+.[0-9]+.[0-9]+)(_[0-9]+)?\"")
-#     message(FATAL_ERROR "Choir library version could not be parsed from choir/lib/Version.h")
-# endif ()
-
-# set(CHOIR_VERSION ${CMAKE_MATCH_1})
-
-
-file(GLOB CHOIR_LIBRARY_SOURCES choir/lib/*.c)
-
-
-# add_executable(choir choir/src/choir.c ${CHOIR_LIBRARY_SOURCES})
-
-# set_target_properties(choir PROPERTIES
-#     VERSION      ${CHOIR_VERSION}
-#     OUTPUT_NAME  choir
-# )
-
-# target_include_directories(choir PRIVATE "choir/include")
-# target_link_libraries(choir PRIVATE options)
 
 
 # == Cinder subproject
@@ -96,14 +71,13 @@ set(CINDER_VERSION ${CMAKE_MATCH_1})
 file(GLOB CINDER_SOURCES cinder/*.c)
 
 
-add_executable(cinder ${CHOIR_LIBRARY_SOURCES} ${CINDER_SOURCES})
+add_executable(cinder ${CINDER_SOURCES})
 
 set_target_properties(cinder PROPERTIES
     VERSION      ${CINDER_VERSION}
     OUTPUT_NAME  cinder
 )
 
-target_include_directories(cinder PRIVATE "choir/include")
 target_link_libraries(cinder PRIVATE options)
 
 
