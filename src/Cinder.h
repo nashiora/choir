@@ -41,7 +41,7 @@ typedef struct CinderSourceManager CinderSourceManager;
 typedef struct CinderDiagnostics CinderDiagnostics;
 typedef struct CinderTranslationUnit CinderTranslationUnit;
 typedef struct CinderToken CinderToken;
-typedef struct CinderTarget CinderTarget;
+typedef struct CinderModule CinderModule;
 
 
 typedef struct CinderAllocator {
@@ -78,7 +78,6 @@ struct CinderArena {
     CinderArenaBlock* blocks;
     size_t block_size;
 };
-
 
 struct CinderSource {
     CinderSourceManager* manager;
@@ -156,9 +155,6 @@ typedef struct CinderTriple {
     CinderTargetObjKind obj;
 } CinderTriple;
 
-struct CinderTarget {
-};
-
 typedef struct CinderDriverModuleCompilerArgs {
     CinderString invoked_as;
 } CinderDriverModuleCompilerArgs;
@@ -218,22 +214,22 @@ bool                    cinderToken_IsPunctuatorSpelling      (const CinderToken
 
 CinderToken*            cinderTokenizeSource                  (CinderTranslationUnit* unit, const CinderSource* source);
 
-uint32_t                cinderTargetArch_GetPointerBitWidth  (CinderTargetArchKind arch);
-CinderString            cinderTargetArch_GetName             (CinderTargetArchKind arch);
-CinderString            cinderTargetSubArch_GetName          (CinderTargetSubArchKind subarch);
-CinderString            cinderTargetVendor_GetName           (CinderTargetVendorKind vendor);
-CinderString            cinderTargetOS_GetName               (CinderTargetOSKind os);
-CinderString            cinderTargetEnv_GetName              (CinderTargetEnvKind env);
-CinderString            cinderTargetObj_GetName              (CinderTargetObjKind obj);
+uint32_t                cinderTargetArch_GetPointerBitWidth   (CinderTargetArchKind arch);
+CinderString            cinderTargetArch_GetName              (CinderTargetArchKind arch);
+CinderString            cinderTargetSubArch_GetName           (CinderTargetSubArchKind subarch);
+CinderString            cinderTargetVendor_GetName            (CinderTargetVendorKind vendor);
+CinderString            cinderTargetOS_GetName                (CinderTargetOSKind os);
+CinderString            cinderTargetEnv_GetName               (CinderTargetEnvKind env);
+CinderString            cinderTargetObj_GetName               (CinderTargetObjKind obj);
 
-bool                    cinderTriple_DefaultForHost          (CinderTriple* out_triple);
-bool                    cinderTriple_Parse                   (const char* data, CinderTriple* out_triple);
-bool                    cinderTriple_Equals                  (const CinderTriple* a, const CinderTriple* b);
-size_t                  cinderTriple_FormatNormalForm        (CinderDString* dstring, const CinderTriple* triple);
-CinderString            cinderTriple_GetComponent            (const CinderTriple* triple, int n);
+bool                    cinderTriple_DefaultForHost           (CinderTriple* out_triple);
+bool                    cinderTriple_Parse                    (const char* data, CinderTriple* out_triple);
+bool                    cinderTriple_Equals                   (const CinderTriple* a, const CinderTriple* b);
+size_t                  cinderTriple_FormatNormalForm         (CinderDString* dstring, const CinderTriple* triple);
+CinderString            cinderTriple_GetComponent             (const CinderTriple* triple, int n);
 
-bool                    cinderDriver_ParseModuleCompilerArgs (CinderDriverModuleCompilerArgs* args, int argc, char** argv);
-bool                    cinderDriver_ModuleCompiler          (const CinderDriverModuleCompilerArgs* args);
+bool                    cinderDriver_ParseModuleCompilerArgs  (CinderDriverModuleCompilerArgs* args, int argc, char** argv);
+bool                    cinderDriver_ModuleCompiler           (const CinderDriverModuleCompilerArgs* args);
 
 /* and all the 'wrapper' diagnostic calls can go down here at the bottom. */
 
