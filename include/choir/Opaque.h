@@ -1,0 +1,16 @@
+#ifndef CHOIR__OPAQUE_H_
+#define CHOIR__OPAQUE_H_
+
+
+typedef struct ChoirOpaqueContext* ChoirContextRef;
+typedef struct ChoirOpaqueModule* ChoirModuleRef;
+typedef struct ChoirOpaqueValue* ChoirValueRef;
+typedef struct ChoirOpaqueType* ChoirTypeRef;
+typedef struct ChoirOpaqueGlobal* ChoirGlobalRef;
+typedef struct ChoirOpaqueFunction* ChoirFunctionRef;
+typedef struct ChoirOpaqueBlock* ChoirBlockRef;
+typedef struct ChoirOpaqueInstruction* ChoirInstructionRef;
+typedef struct ChoirOpaqueBuilder* ChoirBuilderRef;
+
+
+#endif /* CHOIR__OPAQUE_H_ */

@@ -1,0 +1,32 @@
+#ifndef CHOIR__VALUE_H_
+#define CHOIR__VALUE_H_
+
+
+#include <stdint.h>
+
+#include "API.h"
+#include "Enums.h"
+#include "Opaque.h"
+
+
+CHOIR_API ChoirValueKind       choirValue_GetKind               (ChoirValueRef value);
+
+CHOIR_API ChoirValueRef        choirValue_FromGlobal            (ChoirGlobalRef global);
+CHOIR_API ChoirValueRef        choirValue_FromFunction          (ChoirFunctionRef function);
+CHOIR_API ChoirValueRef        choirValue_FromFunctionParameter (ChoirFunctionRef function, uint64_t parameter_index);
+CHOIR_API ChoirValueRef        choirValue_FromBlock             (ChoirBlockRef block);
+CHOIR_API ChoirValueRef        choirValue_FromBlockParameter    (ChoirBlockRef block, uint64_t parameter_index);
+CHOIR_API ChoirValueRef        choirValue_FromResult            (ChoirInstructionRef instruction, uint64_t result_index);
+
+CHOIR_API ChoirGlobalRef       choirValue_GetGlobal             (ChoirValueRef value);
+CHOIR_API ChoirFunctionRef     choirValue_GetFunction           (ChoirValueRef value);
+CHOIR_API ChoirTypeRef         choirValue_GetFunctionParamType  (ChoirValueRef value);
+CHOIR_API uint64_t             choirValue_GetFunctionParamIndex (ChoirValueRef value);
+CHOIR_API ChoirBlockRef        choirValue_GetBlock              (ChoirValueRef value);
+CHOIR_API ChoirTypeRef         choirValue_GetBlockParamType     (ChoirValueRef value);
+CHOIR_API uint64_t             choirValue_GetBlockParamIndex    (ChoirValueRef value);
+CHOIR_API ChoirInstructionRef  choirValue_GetResultInstruction  (ChoirValueRef value);
+CHOIR_API uint64_t             choirValue_GetResultIndex        (ChoirValueRef value);
+
+
+#endif /* CHOIR__VALUE_H_ */
