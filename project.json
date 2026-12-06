@@ -12,7 +12,7 @@
   // Version using semantic versioning.
   "version": "0.1.0",
   // Sources compiled for all targets.
-  "sources": [ "src/**" ],
+  "sources": [ "lib/**" ],
   // Test sources compiled for all targets.
   "test-sources": [ "test/**" ],
   // C sources if the project also compiles C sources
@@ -33,7 +33,11 @@
       // Executable or library.
       "type": "executable",
       // Additional libraries, sources
+      "sources": [ "src/**" ],
       // and overrides of global settings here.
+    },
+    "libchoir": {
+      "type": "static-lib",
     },
   },
   "sanitize": "address",

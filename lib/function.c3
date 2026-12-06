@@ -20,7 +20,7 @@ macro Function*
 {
 	Context* context = mod.context;
 	assert(context != null);
-	Function* function = context.handle_arena.acquire(Function::size, ZERO, Function::alignment)!!;
+	Function* function = alloc::new(&context.handle_arena, Function);
 	function.init(mod, name, type);
 	return function;
 }
@@ -47,12 +47,10 @@ Function.deinit (&self)
 fn Value*
 Function.as_value(&self) {
 	if (self.self_value == null) {
-		Value* value = self.context.handle_arena.acquire(Value::size, NO_ZERO, Value::alignment)!!;
-		*value = {
+		self.self_value = alloc::new(&self.context.handle_arena, Value, {
 			.kind = FUNCTION,
 			.function = self,
-		};
-		self.self_value = value;
+		});
 	}
 	return self.self_value;
 }
@@ -61,9 +59,9 @@ Function.as_value(&self) {
  @require name.len > 0
 *>
 fn Block*
-Function.append_block (&self, String name)
+Function.append_block (&self, String name, Type*[] parameter_types = {})
 {
-	Block* block = @create_block(self.context, name, {});
+	Block* block = @create_block(self.context, name, parameter_types);
 	if (self.tail == null) {
 		self.head = self.tail = block;
 	} else {

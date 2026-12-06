@@ -16,24 +16,11 @@ struct Context {
  @require context != null
 *>
 macro
-@create_slice ($Type, Context* context, sz len)
-	@nodiscard
-{
-	$Type* slice_data;
-	if (len > 0) {
-		slice_data = context.generic_arena.acquire($Type::size * len, ZERO)!!;
-	}
-	return slice_data[..len];
-}
-
-<*
- @require context != null
-*>
-macro
 @intern_slice ($Type, Context* context, slice)
+	@private @nodiscard
 {
-	$Type[] new_slice = @create_slice($Type, context, slice.len);
-	mem::copy(new_slice.ptr, slice.ptr, $Type::size * slice.len);
+	$Type[] new_slice = alloc::new_array(&context.generic_arena, $Type, slice.len);
+	if (slice.len > 0) mem::copy(new_slice.ptr, slice.ptr, $Type::size * slice.len);
 	return new_slice;
 }
 

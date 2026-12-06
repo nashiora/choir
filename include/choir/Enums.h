@@ -17,5 +17,16 @@ typedef enum ChoirInstructionKind {
 #include "InstructionKindX.h"
 } ChoirInstructionKind;
 
+typedef enum ChoirBinaryKind {
+    CHOIR_BINARY_ARCHIVE,
+    CHOIR_BINARY_IR,
+    CHOIR_BINARY_COFF,
+    CHOIR_BINARY_COFF_IMPORT_FILE,
+    CHOIR_BINARY_ELF32L,
+    CHOIR_BINARY_ELF32B,
+    CHOIR_BINARY_ELF64L,
+    CHOIR_BINARY_ELF64B,
+} ChoirBinaryKind;
+
 
 #endif /* CHOIR__ENUMS_H_ */

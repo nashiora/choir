@@ -15,10 +15,10 @@ macro Module*
 @create_module (Context* context, String name)
 	@private
 {
-	Module* mod = context.handle_arena.acquire(Module::size, ZERO, Module::alignment)!!;
-	mod.context = context;
-	mod.name = name;
-	return mod;
+	return alloc::new(&context.handle_arena, Module, {
+		.context = context,
+		.name = name,
+	});
 }
 
 <*

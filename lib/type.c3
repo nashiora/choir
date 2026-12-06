@@ -43,11 +43,10 @@ macro Type*
 	@private
 {
 	$if $defined(#init):
-	Type* type = context.handle_arena.acquire(Type::size, NO_ZERO, Type::alignment)!!;
-	*type = #init;
+	Type* type = alloc::new(&context.handle_arena, Type, #init);
+	type.kind = kind;
 	$else
-	Type* type = context.handle_arena.acquire(Type::size, ZERO, Type::alignment)!!;
+	Type* type = alloc::new(&context.handle_arena, Type, { .kind = kind, });
 	$endif
-	type.kind = kind; // always set the type kind last, after initializers.
 	return type;
 }
