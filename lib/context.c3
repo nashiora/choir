@@ -12,18 +12,6 @@ struct Context {
 	HashMap{ushort, Type*} integer_types;
 }
 
-<*
- @require context != null
-*>
-macro
-@intern_slice ($Type, Context* context, slice)
-	@private @nodiscard
-{
-	$Type[] new_slice = alloc::new_array(&context.generic_arena, $Type, slice.len);
-	if (slice.len > 0) mem::copy(new_slice.ptr, slice.ptr, $Type::size * slice.len);
-	return new_slice;
-}
-
 fn void
 Context.init (&self)
 {
@@ -115,7 +103,7 @@ Context.get_function_type (&self, Type* return_type, Type*[] parameter_types)
 {
 	Type* type = @create_type(self, FUNCTION, {
 		.function.return_type = return_type,
-		.function.parameter_types = @intern_slice(Type*, self, parameter_types),
+		.function.parameter_types = alloc::clone_slice(&self.generic_arena, parameter_types),
 	});
 	return type;
 }
@@ -124,7 +112,7 @@ fn Type*
 Context.get_struct_type (&self, Type*[] field_types)
 {
 	Type* type = @create_type(self, STRUCT, {
-		._struct.field_types = @intern_slice(Type*, self, field_types),
+		._struct.field_types = alloc::clone_slice(&self.generic_arena, field_types),
 	});
 	return type;
 }

@@ -1,5 +1,7 @@
 module choir;
 
+import std::core::mem;
+
 struct Block {
 	Context* context;
 	Value* self_value;
@@ -28,7 +30,7 @@ macro Block*
 fn void
 Block.init (&self, Context* context, String name, Type*[] parameter_types)
 {
-	Type*[] parameter_types_copy = @intern_slice(Type*, context, parameter_types);
+	Type*[] parameter_types_copy = alloc::clone_slice(&context.generic_arena, parameter_types);
 	Value*[] parameter_values = alloc::new_array(&context.generic_arena, Value*, parameter_types.len);
 
 	for (int i = 0; i < parameter_types.len; i++) {

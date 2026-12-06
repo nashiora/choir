@@ -80,10 +80,9 @@ fn MemoryBuffer*
 choirMemoryBuffer_Create (void* data, usz count)
 	@local @ChoirApi("choirMemoryBuffer_Create")
 {
-	return mem::new(MemoryBuffer, {
-		.data = ((char*) data)[:count],
-		.is_data_owned = false,
-	});
+	MemoryBuffer* buffer = mem::new(MemoryBuffer);
+	buffer.init(((char*) data)[:count]);
+	return buffer;
 }
 
 fn MemoryBuffer*
