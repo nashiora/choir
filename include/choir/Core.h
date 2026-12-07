@@ -6,10 +6,13 @@
 #include "Enums.h"
 #include "Opaque.h"
 
-#include "Context.h"
-#include "Type.h"
+#include "Support.h"
+
+#include "Binary.h"
 #include "Builder.h"
+#include "Context.h"
 #include "Instruction.h"
+#include "Type.h"
 #include "Value.h"
 
 

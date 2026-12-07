@@ -6,7 +6,6 @@
 #include "Enums.h"
 #include "Opaque.h"
 
-
 CHOIR_API ChoirBinaryRef  choirBinary_Create  (ChoirMemoryBufferRef buffer);
 CHOIR_API void            choirBinary_Destroy (ChoirBinaryRef binary);
 CHOIR_API ChoirBinaryKind choirBinary_GetKind (ChoirBinaryRef binary);

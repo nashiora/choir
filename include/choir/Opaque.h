@@ -2,6 +2,7 @@
 #define CHOIR__OPAQUE_H_
 
 
+typedef struct ChoirOpaqueArena* ChoirArenaRef;
 typedef struct ChoirOpaqueContext* ChoirContextRef;
 typedef struct ChoirOpaqueModule* ChoirModuleRef;
 typedef struct ChoirOpaqueValue* ChoirValueRef;

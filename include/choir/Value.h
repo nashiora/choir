@@ -2,8 +2,6 @@
 #define CHOIR__VALUE_H_
 
 
-#include <stdint.h>
-
 #include "API.h"
 #include "Enums.h"
 #include "Opaque.h"

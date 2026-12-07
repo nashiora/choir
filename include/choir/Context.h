@@ -6,7 +6,6 @@
 #include "Enums.h"
 #include "Opaque.h"
 
-
 CHOIR_API ChoirContextRef  choirContext_Create  ();
 CHOIR_API void             choirContext_Destroy (ChoirContextRef context);
 

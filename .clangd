@@ -1,0 +1,14 @@
+CompileFlags:
+  Add:
+    - "-std=gnu23"
+    - "-Iinclude"
+    - "-Wall"
+    - "-Wno-unused-variable"
+    - "-Wno-unused-function"
+    - "-Wno-unused-label"
+    - "-Wno-unused-but-set-variable"
+    - "-Wreturn-type"
+    - "-Werror"
+
+Diagnostics:
+  UnusedIncludes: None
