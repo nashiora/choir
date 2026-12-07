@@ -1,3 +1,4 @@
+#include <ctype.h>
 #include <string.h>
 
 #include <choir/String.h>
@@ -10,6 +11,15 @@ choirString (const char* cstring)
     return (ChoirString) {
         .data = cstring,
         .count = strlen(cstring),
+    };
+}
+
+CHOIR_API ChoirString
+choirString_FromData (const char* data, size_t count)
+{
+    return (ChoirString) {
+        .data = data,
+        .count = count,
     };
 }
 
@@ -42,6 +52,15 @@ choirString_Slice (ChoirString string, size_t offset, size_t length)
         .data = string.data + offset,
         .count = length,
     };
+}
+
+CHOIR_API ChoirString
+choirString_TrimRight (ChoirString string)
+{
+    while (string.count > 0 && isspace(string.data[string.count - 1])) {
+        string.count--;
+    }
+    return string;
 }
 
 CHOIR_API size_t

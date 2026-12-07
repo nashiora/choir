@@ -18,6 +18,7 @@ typedef enum ChoirInstructionKind {
 } ChoirInstructionKind;
 
 typedef enum ChoirBinaryKind {
+    CHOIR_BINARY_UNKNOWN,
     CHOIR_BINARY_ARCHIVE,
     CHOIR_BINARY_IR,
     CHOIR_BINARY_COFF,

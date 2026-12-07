@@ -35,6 +35,7 @@ CHOIR_API ChoirString  choirString_FromData                 (const char* data, s
 CHOIR_API bool         choirString_Equals                   (ChoirString a, ChoirString b);
 CHOIR_API bool         choirString_EqualsCString            (ChoirString a, const char* b);
 CHOIR_API ChoirString  choirString_Slice                    (ChoirString string, size_t offset, size_t length);
+CHOIR_API ChoirString  choirString_TrimRight                (ChoirString string);
 CHOIR_API size_t       choirString_SplitInto                (ChoirString string, char c, ChoirString* pieces, size_t pieces_capacity);
 CHOIR_API ChoirString  choirString_TakeUntil                (ChoirString* string, char c);
 
