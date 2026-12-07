@@ -93,7 +93,7 @@ choirArena_Alloc (ChoirArenaRef arena, size_t size)
     if (arena == nullptr) return nullptr;
 
     size_t alignment = alignof(max_align_t);
-    size = choirAlign(size, alignment);
+    size = choirAlign(size + sizeof(ChoirArenaAllocHeader), alignment);
 
     ChoirArenaPage* page = _choirArena_GetAvailablePage(arena, size, alignment);
     if (page == nullptr) return nullptr;
@@ -102,5 +102,9 @@ choirArena_Alloc (ChoirArenaRef arena, size_t size)
     void* result = page->data + page_offset;
     page->allocated = page_offset + size;
 
+    ChoirArenaAllocHeader* header = result;
+    header->size = size;
+
+    result = header + 1;
     return result;
 }
