@@ -30,20 +30,24 @@ choirMemoryBuffer_Destroy (ChoirMemoryBufferRef buffer)
 {
     if (buffer == nullptr) return;
     ChoirAllocatorRef allocator = buffer->allocator;
-    if (buffer->data != nullptr) choirDealloc(allocator, buffer->data);
+    if (buffer->owns_data && buffer->data != nullptr) choirDealloc(allocator, buffer->data);
     *buffer = (struct ChoirOpaqueMemoryBuffer) {};
     choirDealloc(allocator, buffer);
 }
 
 CHOIR_API ChoirBool
-choirMemoryBuffer_SetFromUserData (ChoirMemoryBufferRef buffer, void* data, size_t size)
+choirMemoryBuffer_SetFromUserData (ChoirMemoryBufferRef buffer, void* data, size_t size, ChoirBool assume_ownership)
 {
     if (buffer == nullptr) return false;
     _choirMemoryBuffer_Clear(buffer);
-    void* new_data = choirAlloc(buffer->allocator, size);
-    if (new_data == nullptr) return false;
-    (void) memcpy(new_data, data, size);
-    buffer->data = new_data;
+    if (assume_ownership) {
+        void* new_data = choirAlloc(buffer->allocator, size);
+        if (new_data == nullptr) return false;
+        (void) memcpy(new_data, data, size);
+        data = new_data;
+        buffer->owns_data = true;
+    }
+    buffer->data = data;
     buffer->size = size;
     return true;
 }
@@ -78,6 +82,7 @@ choirMemoryBuffer_SetFromFileContents (ChoirMemoryBufferRef buffer, const char* 
         return false;
     }
 
+    buffer->owns_data = true;
     buffer->data = data;
     buffer->size = size;
     return true;

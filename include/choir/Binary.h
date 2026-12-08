@@ -11,6 +11,7 @@
 CHOIR_API ChoirBinaryRef                 choirBinary_Create                        (ChoirAllocatorRef allocator, ChoirMemoryBufferRef buffer);
 CHOIR_API void                           choirBinary_Destroy                       (ChoirBinaryRef binary);
 CHOIR_API ChoirBinaryKind                choirBinary_GetKind                       (ChoirBinaryRef binary);
+CHOIR_API ChoirMemoryBufferRef           choirBinary_GetMemoryBuffer               (ChoirBinaryRef binary);
 
 CHOIR_API ChoirObjectSectionIteratorRef  choirBinary_GetObjectSectionIterator      (ChoirBinaryRef binary);
 CHOIR_API ChoirBool                      choirBinary_IsObjectSectionIteratorAtEnd  (ChoirBinaryRef binary, ChoirObjectSectionIteratorRef iterator);
@@ -24,6 +25,7 @@ CHOIR_API void                           choirArchiveChildIterator_Destroy      
 CHOIR_API void                           choirArchiveChildIterator_MoveToNext      (ChoirArchiveChildIteratorRef iterator);
 CHOIR_API ChoirString                    choirArchiveChildIterator_GetChildName    (ChoirArchiveChildIteratorRef iterator);
 CHOIR_API size_t                         choirArchiveChildIterator_GetChildSize    (ChoirArchiveChildIteratorRef iterator);
+CHOIR_API void*                          choirArchiveChildIterator_GetChildData    (ChoirArchiveChildIteratorRef iterator);
 
 
 #endif /* CHOIR_BINARY_H_ */

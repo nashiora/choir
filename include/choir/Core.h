@@ -12,6 +12,7 @@
 #include "Builder.h"
 #include "Context.h"
 #include "Instruction.h"
+#include "Module.h"
 #include "Type.h"
 #include "Value.h"
 

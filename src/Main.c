@@ -1,3 +1,4 @@
+#include <stdcountof.h>
 #include <stddefer.h>
 #include <stdio.h>
 
@@ -21,8 +22,8 @@ _deallocNestedBinaries(ChoirBinaries* binaries) {
     }
 }
 
-int
-main (int argc, char** argv)
+static int
+_readLibraryFile ()
 {
     ChoirMemoryBufferRef archive_buffer = choirMemoryBuffer_Create(nullptr);
     if (!choirMemoryBuffer_SetFromFileContents(archive_buffer, "build/choir.lib")) {
@@ -60,6 +61,40 @@ main (int argc, char** argv)
         fprintf(stderr, "archive entry:\n  name = \"" CHOIR_STR_FMT "\"\n  size = %zu\n  data = %p\n  kind = %d\n", CHOIR_STR_ARG(name), size, data, choirBinary_GetKind(object));
 
         choirArchiveChildIterator_MoveToNext(archive_iterator);
+    }
+
+    return 0;
+}
+
+static int
+_createModule (ChoirContextRef context, ChoirModuleRef* out_module)
+{
+    ChoirModuleRef module = choirModule_Create(context, "choir-test");
+    *out_module = module;
+
+    ChoirTypeRef type_int32 = choirTypeInteger(context, 32);
+    ChoirTypeRef type_pointer = choirTypePointer(context);
+    ChoirTypeRef parameter_types[] = { type_int32, type_pointer };
+    ChoirTypeRef type_main = choirTypeFunction(context, &type_int32, 1, parameter_types, countof(parameter_types));
+
+    ChoirFunctionRef main = choirModule_GetFunction(module, "main", type_main);
+    choirAssert(main != nullptr); // we aren't being great at error handling, but this lets us know we *should* have gotten this far without error (since we treat nullptr/failure monadically and just pass on invalid state instead of trying to operate on it.)
+
+    return 0;
+}
+
+int
+main (int argc, char** argv)
+{
+    ChoirContextRef context = choirContext_Create(nullptr);
+    if (context == nullptr) {
+        fprintf(stderr, "context could not be created\n");
+        return 1;
+    }
+
+    ChoirModuleRef module;
+    if (0 != _createModule(context, &module)) {
+        return 1;
     }
 
     return 0;

@@ -7,6 +7,16 @@
 
 #include "Internal.h"
 
+typedef struct ChoirArchiveHeader {
+	char name[16];
+	char date[12];
+	char uid[6];
+	char gid[6];
+	char mode[8];
+	char size[10];
+	char fmag[2];
+} ChoirArchiveHeader;
+
 struct ChoirOpaqueArchiveChildIterator {
     ChoirArchive* archive;
     ChoirArchiveEntry* entry;
@@ -154,4 +164,11 @@ choirArchiveChildIterator_GetChildSize (ChoirArchiveChildIteratorRef iterator)
 {
     if (iterator == nullptr || iterator->entry == nullptr) return 0;
     return iterator->entry->size;
+}
+
+CHOIR_API void*
+choirArchiveChildIterator_GetChildData (ChoirArchiveChildIteratorRef iterator)
+{
+    if (iterator == nullptr || iterator->entry == nullptr) return 0;
+    return iterator->entry->data;
 }

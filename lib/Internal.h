@@ -2,6 +2,8 @@
 #define CHOIR__INTERNAL_H_
 
 
+#include <string.h>
+
 #include <choir/API.h>
 #include <choir/Enums.h>
 #include <choir/Opaque.h>
@@ -18,6 +20,12 @@ static const char CHOIR_BINARY_MAGIC_ELF32L[]       = { 0x7F, 'E', 'L', 'F', 1, 
 static const char CHOIR_BINARY_MAGIC_ELF32B[]       = { 0x7F, 'E', 'L', 'F', 1, 2 };
 static const char CHOIR_BINARY_MAGIC_ELF64L[]       = { 0x7F, 'E', 'L', 'F', 2, 1 };
 static const char CHOIR_BINARY_MAGIC_ELF64B[]       = { 0x7F, 'E', 'L', 'F', 2, 2 };
+
+typedef struct ChoirFunctions {
+    ChoirAllocatorRef allocator;
+    ChoirFunctionRef* data;
+    size_t capacity, count;
+} ChoirFunctions;
 
 typedef union ChoirArenaAllocHeader {
     max_align_t _align;
@@ -38,21 +46,110 @@ struct ChoirOpaqueArena {
     size_t page_size;
 };
 
+struct ChoirOpaqueContext {
+    ChoirAllocatorRef allocator;
+    ChoirArenaRef handle_arena;
+    ChoirArenaRef generic_arena;
+
+    ChoirStrings interned_strings;
+
+    ChoirTypeRef type_void;
+    ChoirTypeRef type_pointer;
+    ChoirTypeRef type_single;
+    ChoirTypeRef type_double;
+    ChoirTypeRef type_integers[5];
+};
+
+struct ChoirOpaqueModule {
+    ChoirContextRef context;
+    ChoirString name;
+    ChoirFunctions functions;
+};
+
+struct ChoirOpaqueValue {
+    ChoirValueKind kind;
+    union {
+        ChoirGlobalRef global;
+        ChoirFunctionRef function;
+        struct {
+            ChoirFunctionRef function;
+            size_t parameter_index;
+        } function_parameter;
+        ChoirBlockRef block;
+        struct {
+            ChoirBlockRef block;
+            size_t parameter_index;
+        } block_parameter;
+        struct {
+            ChoirInstructionRef instruction;
+            size_t result_index;
+        } result;
+    };
+};
+
+struct ChoirOpaqueType {
+    ChoirContextRef context;
+    ChoirTypeKind kind;
+    uint32_t size;
+    uint32_t alignment;
+    union {
+        uint16_t integer_bit_width;
+        struct {
+            ChoirTypeRef* return_types;
+            size_t return_count;
+            ChoirTypeRef* parameter_types;
+            size_t parameter_count;
+        } function;
+        struct {
+            ChoirTypeRef* field_types;
+            size_t field_count;
+        } structure;
+        struct {
+            ChoirTypeRef element_type;
+            size_t element_count;
+        } array;
+    };
+};
+
+struct ChoirOpaqueGlobal {
+    ChoirContextRef context;
+    ChoirValueRef value;
+};
+
+struct ChoirOpaqueFunction {
+    ChoirContextRef context;
+    ChoirValueRef value;
+    ChoirString name;
+    ChoirTypeRef type;
+    ChoirValueRef* parameter_values;
+    size_t parameter_count;
+};
+
+struct ChoirOpaqueBlock {
+    ChoirContextRef context;
+    ChoirValueRef value;
+    ChoirTypeRef* parameter_types;
+    ChoirValueRef* parameter_values;
+    size_t parameter_count;
+};
+
+struct ChoirOpaqueInstruction {
+    ChoirContextRef context;
+    ChoirTypeRef* result_types;
+    ChoirValueRef* result_values;
+    size_t result_count;
+};
+
+struct ChoirOpaqueBuilder {
+    ChoirContextRef context;
+};
+
 struct ChoirOpaqueMemoryBuffer {
     ChoirAllocatorRef allocator;
+    bool owns_data;
     void* data;
     size_t size;
 };
-
-typedef struct ChoirArchiveHeader {
-	char name[16];
-	char date[12];
-	char uid[6];
-	char gid[6];
-	char mode[8];
-	char size[10];
-	char fmag[2];
-} ChoirArchiveHeader;
 
 typedef struct ChoirArchiveEntry {
     struct ChoirArchiveEntry* next;
@@ -86,14 +183,31 @@ struct ChoirOpaqueBinary {
     };
 };
 
-void  _choirBinary_InitArchive   (ChoirBinaryRef binary);
-void  _choirBinary_DeinitArchive (ChoirBinaryRef binary);
-void  _choirBinary_InitChoirIR   (ChoirBinaryRef binary);
-void  _choirBinary_DeinitChoirIR (ChoirBinaryRef binary);
-void  _choirBinary_InitCOFF      (ChoirBinaryRef binary);
-void  _choirBinary_DeinitCOFF    (ChoirBinaryRef binary);
-void  _choirBinary_InitELF       (ChoirBinaryRef binary);
-void  _choirBinary_DeinitELF     (ChoirBinaryRef binary);
+ChoirString    _choirContext_InternString (ChoirContextRef context, const char* string);
+
+ChoirValueRef  _choirValue_Create         (ChoirContextRef context, ChoirValueKind kind);
+
+void           _choirBinary_InitArchive   (ChoirBinaryRef binary);
+void           _choirBinary_DeinitArchive (ChoirBinaryRef binary);
+void           _choirBinary_InitChoirIR   (ChoirBinaryRef binary);
+void           _choirBinary_DeinitChoirIR (ChoirBinaryRef binary);
+void           _choirBinary_InitCOFF      (ChoirBinaryRef binary);
+void           _choirBinary_DeinitCOFF    (ChoirBinaryRef binary);
+void           _choirBinary_InitELF       (ChoirBinaryRef binary);
+void           _choirBinary_DeinitELF     (ChoirBinaryRef binary);
+
+static inline void*
+_choirContext_CopyArray (ChoirContextRef context, void* array_data, size_t array_count, size_t element_size)
+{
+    choirAssert(context != nullptr);
+    choirAssert(array_data != nullptr);
+    choirAssert(element_size > 0);
+    if (array_count == 0) return nullptr;
+    void* new_data = choirArena_Alloc(context->generic_arena, array_count * element_size);
+    choirAssert(new_data != nullptr);
+    (void) memcpy(new_data, array_data, array_count * element_size);
+    return new_data;
+}
 
 
 #endif /* CHOIR__INTERNAL_H_ */

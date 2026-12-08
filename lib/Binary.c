@@ -85,3 +85,10 @@ choirBinary_GetKind (ChoirBinaryRef binary)
     if (binary == nullptr) return CHOIR_BINARY_UNKNOWN;
     return binary->kind;
 }
+
+CHOIR_API ChoirMemoryBufferRef
+choirBinary_GetMemoryBuffer (ChoirBinaryRef binary)
+{
+    if (binary == nullptr) return nullptr;
+    return binary->buffer;
+}
