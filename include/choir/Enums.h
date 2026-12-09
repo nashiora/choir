@@ -7,6 +7,11 @@ typedef enum ChoirValueKind {
 #include "ValueKindX.h"
 } ChoirValueKind;
 
+typedef enum ChoirConstantKind {
+#define CHOIR_CONSTANT(Id)  CHOIR_CONSTANT_##Id,
+#include "ConstantKindX.h"
+} ChoirConstantKind;
+
 typedef enum ChoirTypeKind {
 #define CHOIR_TYPE(Id)  CHOIR_TYPE_##Id,
 #include "TypeKindX.h"

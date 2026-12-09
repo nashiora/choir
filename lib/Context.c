@@ -11,6 +11,8 @@ choirContext_Create (ChoirAllocatorRef allocator)
     context->handle_arena = choirArena_Create(allocator, 16 * 1024);
     context->generic_arena = choirArena_Create(allocator, 4 * 1024);
     context->interned_strings.allocator = allocator;
+    context->temp_names.allocator = allocator;
+    context->modules.allocator = allocator;
     return context;
 }
 
@@ -19,8 +21,14 @@ choirContext_Destroy (ChoirContextRef context)
 {
     if (context == nullptr) return;
     ChoirAllocatorRef allocator = context->allocator;
+    for (size_t i = 0; i < context->modules.count; i++) {
+        _choirModule_Deinit(context->modules.data[i]);
+    }
     choirArena_Destroy(context->handle_arena);
     choirArena_Destroy(context->generic_arena);
+    choirDa_Dealloc(&context->interned_strings);
+    choirDa_Dealloc(&context->temp_names);
+    choirDa_Dealloc(&context->modules);
     *context = (struct ChoirOpaqueContext) {};
     choirDealloc(allocator, context);
 }

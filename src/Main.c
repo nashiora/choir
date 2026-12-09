@@ -51,7 +51,7 @@ _readLibraryFile ()
     while (!choirBinary_IsArchiveChildIteratorAtEnd(archive, archive_iterator)) {
         ChoirString name = choirArchiveChildIterator_GetChildName(archive_iterator);
         size_t size = choirArchiveChildIterator_GetChildSize(archive_iterator);
-        void* data = choirArchiveChildIterator_GetChildData(archive_iterator);
+        const void* data = choirArchiveChildIterator_GetChildData(archive_iterator);
 
         ChoirMemoryBufferRef object_buffer = choirMemoryBuffer_Create(nullptr);
         choirMemoryBuffer_SetFromUserData(object_buffer, data, size, CHOIR_FALSE);
@@ -80,6 +80,13 @@ _createModule (ChoirContextRef context, ChoirModuleRef* out_module)
     ChoirFunctionRef main = choirModule_GetFunction(module, "main", type_main);
     choirAssert(main != nullptr); // we aren't being great at error handling, but this lets us know we *should* have gotten this far without error (since we treat nullptr/failure monadically and just pass on invalid state instead of trying to operate on it.)
 
+    ChoirBuilderRef builder = choirBuilder_Create(context);
+
+    ChoirBlockRef block_entry = choirFunction_AppendBlock(main, "entry");
+    // ChoirBlockRef block_entry = choirFunction_AppendBlockWithParameters(main, "entry", parameter_types, 2);
+    choirBuilder_PositionAtEnd(builder, block_entry);
+    choirBuildReturn1(builder, choirConstantInteger(context, type_int32, 69));
+
     return 0;
 }
 
@@ -96,6 +103,8 @@ main (int argc, char** argv)
     if (0 != _createModule(context, &module)) {
         return 1;
     }
+
+    choirModule_Dump(module, true);
 
     return 0;
 }

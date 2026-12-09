@@ -13,7 +13,15 @@ choirModule_Create (ChoirContextRef context, const char* name)
     module->context = context;
     module->name = _choirContext_InternString(context, name);
     module->functions.allocator = context->allocator;
+    choirDa_Push(&context->modules, module);
     return module;
+}
+
+void
+_choirModule_Deinit (ChoirModuleRef module)
+{
+    choirAssert(module != nullptr);
+    choirDa_Dealloc(&module->functions);
 }
 
 CHOIR_API ChoirFunctionRef
@@ -39,16 +47,23 @@ choirModule_GetFunction (ChoirModuleRef module, const char* name, ChoirTypeRef t
     function->value = value;
     function->name = name2;
     function->type = type;
+    function->return_count = type->function.return_count;
     size_t parameter_count = type->function.parameter_count;
+    function->parameter_count = parameter_count;
     if (parameter_count > 0) {
-        ChoirValueRef* parameter_values = choirArena_Alloc(context->generic_arena, sizeof(*parameter_values) * parameter_count);
+        ChoirString* names = choirArena_Alloc(context->generic_arena, sizeof(*names) * parameter_count);
+        ChoirValueRef* values = choirArena_Alloc(context->generic_arena, sizeof(*values) * parameter_count);
         for (size_t i = 0; i < parameter_count; i++) {
+            ChoirString parameter_name = _choirContext_GetNextTempName(context, function);
+            names[i] = parameter_name;
             ChoirValueRef parameter_value = _choirValue_Create(context, CHOIR_VALUE_FUNCTION_PARAM);
             parameter_value->function_parameter.function = function;
             parameter_value->function_parameter.parameter_index = i;
+            values[i] = parameter_value;
         }
-        function->parameter_values = parameter_values;
-        function->parameter_count = parameter_count;
+        function->parameter_names = names;
+        function->parameter_values = values;
     }
+    choirDa_Push(&module->functions, function);
     return function;
 }

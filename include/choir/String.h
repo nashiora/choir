@@ -45,6 +45,8 @@ CHOIR_API size_t       choirDString_Append                  (ChoirDString* dstri
 CHOIR_API size_t       choirDString_AppendNull              (ChoirDString* dstring);
 CHOIR_API size_t       choirDString_AppendChar              (ChoirDString* dstring, char c);
 CHOIR_API size_t       choirDString_AppendString            (ChoirDString* dstring, ChoirString string);
+CHOIR_API size_t       choirDString_AppendCString           (ChoirDString* dstring, const char* cstring);
+CHOIR_API size_t       choirDString_AppendFormat            (ChoirDString* dstring, const char* format, ...);
 
 
 #endif /* CHOIR__STRING_H_ */

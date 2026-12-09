@@ -20,6 +20,39 @@ choirValue_GetKind (ChoirValueRef value)
     return value->kind;
 }
 
+CHOIR_API ChoirTypeRef
+choirValue_GetType (ChoirValueRef value)
+{
+    if (value == nullptr) return nullptr;
+    switch (value->kind) {
+        case CHOIR_VALUE_INVALID: return nullptr;
+        case CHOIR_VALUE_CONSTANT: return value->constant->type;
+        case CHOIR_VALUE_GLOBAL: return value->global->type;
+        case CHOIR_VALUE_FUNCTION: return value->function->type;
+        case CHOIR_VALUE_FUNCTION_PARAM: return choirValue_GetFunctionParamType(value);
+        case CHOIR_VALUE_BLOCK: return nullptr; // TODO(local): should we have a block type for some instructions to know about?
+        case CHOIR_VALUE_BLOCK_PARAM: return choirValue_GetBlockParamType(value);
+        case CHOIR_VALUE_RESULT: return choirValue_GetResultType(value);
+    }
+}
+
+CHOIR_API ChoirString
+choirValue_GetName (ChoirValueRef value)
+{
+    if (value == nullptr) return CHOIR_STR_EMPTY;
+    switch (value->kind) {
+        case CHOIR_VALUE_INVALID: return CHOIR_STR_CONST("<invalid>");
+        case CHOIR_VALUE_CONSTANT: return CHOIR_STR_CONST("<constant>");
+        case CHOIR_VALUE_GLOBAL: return value->global->name;
+        case CHOIR_VALUE_FUNCTION: return value->function->name;
+        case CHOIR_VALUE_FUNCTION_PARAM: return choirValue_GetFunctionParamName(value);
+        case CHOIR_VALUE_BLOCK: return value->block->name; // TODO(local): should we have a block type for some instructions to know about?
+        case CHOIR_VALUE_BLOCK_PARAM: return choirValue_GetBlockParamName(value);
+        case CHOIR_VALUE_RESULT: return choirValue_GetResultName(value);
+    }
+}
+
+
 CHOIR_API ChoirValueRef
 choirValue_FromGlobal (ChoirGlobalRef global)
 {
@@ -100,6 +133,13 @@ choirValue_GetFunctionParamType (ChoirValueRef value)
     return function_type->function.parameter_types[parameter_index];
 }
 
+CHOIR_API ChoirString
+choirValue_GetFunctionParamName (ChoirValueRef value)
+{
+    if (value == nullptr || value->kind != CHOIR_VALUE_FUNCTION_PARAM) return CHOIR_STR_EMPTY;
+    return value->function_parameter.function->parameter_names[value->function_parameter.parameter_index];
+}
+
 CHOIR_API size_t
 choirValue_GetFunctionParamIndex (ChoirValueRef value)
 {
@@ -126,6 +166,13 @@ choirValue_GetBlockParamType (ChoirValueRef value)
     return block->parameter_types[parameter_index];
 }
 
+CHOIR_API ChoirString
+choirValue_GetBlockParamName (ChoirValueRef value)
+{
+    if (value == nullptr || value->kind != CHOIR_VALUE_BLOCK_PARAM) return CHOIR_STR_EMPTY;
+    return value->block_parameter.block->parameter_names[value->block_parameter.parameter_index];
+}
+
 CHOIR_API size_t
 choirValue_GetBlockParamIndex (ChoirValueRef value)
 {
@@ -150,6 +197,13 @@ choirValue_GetResultType (ChoirValueRef value)
     if (result_index >= instruction->result_count) return nullptr;
     choirAssert(instruction->result_types != nullptr);
     return instruction->result_types[result_index];
+}
+
+CHOIR_API ChoirString
+choirValue_GetResultName (ChoirValueRef value)
+{
+    if (value == nullptr || value->kind != CHOIR_VALUE_RESULT) return CHOIR_STR_EMPTY;
+    return value->result.instruction->result_names[value->result.result_index];
 }
 
 CHOIR_API size_t

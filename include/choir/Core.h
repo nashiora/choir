@@ -10,7 +10,9 @@
 
 #include "Binary.h"
 #include "Builder.h"
+#include "Constant.h"
 #include "Context.h"
+#include "Function.h"
 #include "Instruction.h"
 #include "Module.h"
 #include "Type.h"

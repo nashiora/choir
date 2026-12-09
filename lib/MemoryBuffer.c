@@ -36,7 +36,7 @@ choirMemoryBuffer_Destroy (ChoirMemoryBufferRef buffer)
 }
 
 CHOIR_API ChoirBool
-choirMemoryBuffer_SetFromUserData (ChoirMemoryBufferRef buffer, void* data, size_t size, ChoirBool assume_ownership)
+choirMemoryBuffer_SetFromUserData (ChoirMemoryBufferRef buffer, const void* data, size_t size, ChoirBool assume_ownership)
 {
     if (buffer == nullptr) return false;
     _choirMemoryBuffer_Clear(buffer);
@@ -47,7 +47,7 @@ choirMemoryBuffer_SetFromUserData (ChoirMemoryBufferRef buffer, void* data, size
         data = new_data;
         buffer->owns_data = true;
     }
-    buffer->data = data;
+    buffer->data = (void*) data; // we're storing mutable data here, too, so we have to cast this BUT we are promising not to mutate it
     buffer->size = size;
     return true;
 }
@@ -88,7 +88,7 @@ choirMemoryBuffer_SetFromFileContents (ChoirMemoryBufferRef buffer, const char* 
     return true;
 }
 
-CHOIR_API void*
+CHOIR_API const void*
 choirMemoryBuffer_GetData (ChoirMemoryBufferRef buffer)
 {
     if (buffer == nullptr) return nullptr;
