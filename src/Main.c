@@ -81,6 +81,7 @@ _createModule (ChoirContextRef context, ChoirModuleRef* out_module)
     choirAssert(main != nullptr); // we aren't being great at error handling, but this lets us know we *should* have gotten this far without error (since we treat nullptr/failure monadically and just pass on invalid state instead of trying to operate on it.)
 
     ChoirBuilderRef builder = choirBuilder_Create(context);
+    defer choirBuilder_Destroy(builder);
 
     ChoirBlockRef block_entry = choirFunction_AppendBlock(main, "entry");
     // ChoirBlockRef block_entry = choirFunction_AppendBlockWithParameters(main, "entry", parameter_types, 2);

@@ -251,4 +251,5 @@ choirModule_Dump (ChoirModuleRef module, bool use_ansi_color)
     defer choirDa_Dealloc(&buffer);
     choirModule_PrintInto(module, &buffer, use_ansi_color);
     fprintf(stderr, CHOIR_STR_FMT, CHOIR_STR_ARG(buffer));
+    fflush(stderr);
 }

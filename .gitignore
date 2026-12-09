@@ -1,5 +1,7 @@
 build/
 out/
+out-linux/
+out-win32/
 docs/
 resources/
 scripts/
@@ -7,3 +9,7 @@ test/
 *.c3
 compile_commands.json
 project.json
+nob
+nob.exe
+nob.old
+nob.exe.old
