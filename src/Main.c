@@ -32,12 +32,14 @@ _readLibraryFile ()
 #endif
 
     ChoirMemoryBufferRef archive_buffer = choirMemoryBuffer_Create(nullptr);
+    defer choirMemoryBuffer_Destroy(archive_buffer);
     if (!choirMemoryBuffer_SetFromFileContents(archive_buffer, libfile)) {
         fprintf(stderr, "failed to load archive file to memory buffer\n");
         return 1;
     }
 
     ChoirBinaryRef archive = choirBinary_Create(nullptr, archive_buffer);
+    defer choirBinary_Destroy(archive);
     if (archive == nullptr) {
         fprintf(stderr, "failed to create binary file from memory buffer\n");
         return 1;

@@ -90,7 +90,8 @@ _choirBinary_InitArchive (ChoirBinaryRef binary)
         } else if (name.count > 1 && name.data[0] == '/' && archive->symbol_table != nullptr) {
             uint64_t name_offset = _choirParseUint64(name.data + 1, name.count - 1, 10);
             char* name_begin = archive->symbol_table + name_offset;
-            char* name_end = _memstr(name_begin, "/\x0A", archive->symbol_table_size - name_offset);
+            //char* name_end = _memstr(name_begin, "/\x0A", archive->symbol_table_size - name_offset);
+            char* name_end = memchr(name_begin, '/', archive->symbol_table_size - name_offset);
             if (name_end == nullptr) name_end = archive->symbol_table + archive->symbol_table_size;
             size_t name_count = name_end - name_begin;
             entry->name = choirString_FromData(name_begin, name_count);
