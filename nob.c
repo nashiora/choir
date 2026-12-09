@@ -31,7 +31,7 @@ main (int argc, char** argv)
     Nob_File_Paths sources = {0};
     Nob_File_Paths objects = {0};
 
-    if (!nob_read_entire_dir("lib", &sources)) return 1;
+    if (!nob_read_entire_dir("lib/choir", &sources)) return 1;
 
     for (size_t i = 0; i < sources.count; i++) {
         const char* source_name = sources.items[i];
@@ -42,8 +42,8 @@ main (int argc, char** argv)
             continue;
         }
 
-        const char* source_path = nob_temp_sprintf("lib/%s", source_name);
-        const char* object_path = nob_temp_sprintf(ODIR "/%s.o", source_name);
+        const char* source_path = nob_temp_sprintf("lib/choir/%s", source_name);
+        const char* object_path = nob_temp_sprintf(ODIR "/choir-%s.o", source_name);
         nob_da_append(&objects, object_path);
 
         nob_cmd_append(&cmd, CC);
@@ -65,9 +65,9 @@ main (int argc, char** argv)
         if (!nob_cmd_run(&cmd, 0)) return 1;
     }
 
-    const char* main_object_path = ODIR "/Main.c.o";
+    const char* main_object_path = ODIR "/choir-Main.c.o";
     nob_cmd_append(&cmd, CC);
-    nob_cmd_append(&cmd, "-c", "src/Main.c");
+    nob_cmd_append(&cmd, "-c", "src/choir/Main.c");
     nob_cmd_append(&cmd, "-o", main_object_path);
     nob_cmd_append(&cmd, "-std=gnu23", "-fdefer-ts");
     nob_cmd_append(&cmd, "-Iinclude");
