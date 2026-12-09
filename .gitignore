@@ -1,7 +1,5 @@
-build/
-out/
-out-linux/
-out-win32/
+build-linux/
+build-win32/
 docs/
 resources/
 scripts/

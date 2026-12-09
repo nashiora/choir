@@ -26,9 +26,9 @@ static int
 _readLibraryFile ()
 {
 #if defined(_WIN32)
-    const char* libfile = "out-win32/choir.lib";
+    const char* libfile = "build-win32/choir.lib";
 #else
-    const char* libfile = "out-linux/libchoir.a";
+    const char* libfile = "build-linux/libchoir.a";
 #endif
 
     ChoirMemoryBufferRef archive_buffer = choirMemoryBuffer_Create(nullptr);
