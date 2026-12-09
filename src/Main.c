@@ -25,8 +25,14 @@ _deallocNestedBinaries(ChoirBinaries* binaries) {
 static int
 _readLibraryFile ()
 {
+#if defined(_WIN32)
+    const char* libfile = "out-win32/choir.lib";
+#else
+    const char* libfile = "out-linux/libchoir.a";
+#endif
+
     ChoirMemoryBufferRef archive_buffer = choirMemoryBuffer_Create(nullptr);
-    if (!choirMemoryBuffer_SetFromFileContents(archive_buffer, "build/choir.lib")) {
+    if (!choirMemoryBuffer_SetFromFileContents(archive_buffer, libfile)) {
         fprintf(stderr, "failed to load archive file to memory buffer\n");
         return 1;
     }
@@ -106,6 +112,8 @@ main (int argc, char** argv)
     }
 
     choirModule_Dump(module, true);
+
+    if (0 != _readLibraryFile()) return 1;
 
     return 0;
 }

@@ -85,15 +85,15 @@ main (int argc, char** argv)
     if (!nob_cmd_run(&cmd, 0)) return 1;
 
 #if defined(_WIN32)
-    nob_cmd_append(&cmd, "lib", "/NOLOGO", "/OUT:" ODIR "/cinder.lib");
+    nob_cmd_append(&cmd, "lib", "/NOLOGO", "/OUT:" ODIR "/choir.lib");
 #else
-    nob_cmd_append(&cmd, "ar", "rcs", ODIR"/libcinder.a");
+    nob_cmd_append(&cmd, "ar", "rcs", ODIR"/libchoir.a");
 #endif
     nob_da_append_many(&cmd, objects.items, objects.count);
     if (!nob_cmd_run(&cmd, 0)) return 1;
 
     nob_cmd_append(&cmd, CC);
-    nob_cmd_append(&cmd, "-o", ODIR"/cinder" EXE);
+    nob_cmd_append(&cmd, "-o", ODIR"/choir" EXE);
     nob_da_append_many(&cmd, objects.items, objects.count);
     nob_cmd_append(&cmd, main_object_path);
 #if !defined(_WIN32)
